@@ -10,7 +10,7 @@ import {
 export function SearchForm({ ...props }: React.ComponentProps<"form">) {
   return (
     <form className="" {...props}>
-      <SidebarGroup className="py-0">
+      <SidebarGroup className="p-0">
         <SidebarGroupContent className="inline-flex w-fit items-center relative">
           <Label htmlFor="search" className="sr-only">
             Search

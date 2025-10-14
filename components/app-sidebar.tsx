@@ -1,13 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  IconCamera,
-  IconFileAi,
-  IconFileDescription,
-  IconBuildingWarehouse,
-  IconShoppingCart,
-} from "@tabler/icons-react";
+import { IconBuildingWarehouse, IconShoppingCart } from "@tabler/icons-react";
 
 import { NavMain } from "@/components/nav-main";
 import { NavUser } from "@/components/nav-user";
@@ -15,11 +9,16 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { Separator } from "@/components/ui/separator";
+
+import { ProjectCombobox } from "./project-combobox";
 
 const data = {
   user: {
@@ -37,54 +36,6 @@ const data = {
       title: "Emprunts",
       url: "/emprunts",
       icon: IconShoppingCart,
-    },
-  ],
-  navClouds: [
-    {
-      title: "Capture",
-      icon: IconCamera,
-      isActive: true,
-      url: "#",
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#",
-        },
-        {
-          title: "Archived",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Proposal",
-      icon: IconFileDescription,
-      url: "#",
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#",
-        },
-        {
-          title: "Archived",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Prompts",
-      icon: IconFileAi,
-      url: "#",
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#",
-        },
-        {
-          title: "Archived",
-          url: "#",
-        },
-      ],
     },
   ],
 };
@@ -110,6 +61,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
 
       <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <Separator className="mb-4" />
+            <ProjectCombobox />
+            <Separator className="mt-4" />
+          </SidebarGroupContent>
+        </SidebarGroup>
         <NavMain items={data.navMain} />
       </SidebarContent>
 

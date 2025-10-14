@@ -12,6 +12,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 
 export function NavMain({
   items,
@@ -35,13 +36,13 @@ export function NavMain({
                 tooltip={item.title}
                 isActive={pathname == item.url}
               >
-                <a href={item.url}>
+                <Link href={item.url}>
                   {item.icon && <item.icon />}
                   {/* {item.icon && (
                     <IconWrap icon={item.icon} size={50} stroke={5} />
                   )} */}
                   <span>{item.title}</span>
-                </a>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}

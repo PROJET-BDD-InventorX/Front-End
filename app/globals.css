@@ -120,3 +120,13 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  .dashboard-x-padding {
+    @apply px-4 lg:px-6;
+  }
+
+  .default-card-padding {
+    @apply p-5 lg:p-6;
+  }
+}
