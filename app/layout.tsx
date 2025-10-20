@@ -4,7 +4,7 @@ import "./globals.css";
 
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { LoginGate } from "@/components/login/LoginGate";
+import LoginGateWrapper from "@/components/login/LoginGateWrapper";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,7 +31,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <LoginGate>
+        <LoginGateWrapper>
           <SidebarProvider
             style={
               {
@@ -46,7 +46,7 @@ export default function RootLayout({
               {children}
             </SidebarInset>
           </SidebarProvider>
-        </LoginGate>
+        </LoginGateWrapper>
       </body>
     </html>
   );
