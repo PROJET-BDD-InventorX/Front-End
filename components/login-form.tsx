@@ -12,11 +12,10 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
-  FieldSeparator,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
-import { getUserFromCookie } from "./login/actions";
+import { IconEye, IconEyeClosed } from "@tabler/icons-react";
 
 export function LoginForm({
   className,
@@ -27,6 +26,8 @@ export function LoginForm({
     email: "",
     password: "",
   });
+
+  const [showPassword, setShowPassword] = useState<boolean>(false);
 
   const login = async (e: React.FormEvent) => {
     e.preventDefault(); // !! prevent typeError : load failed
@@ -72,6 +73,10 @@ export function LoginForm({
   //   }
   // };
 
+  const toggleShowPassword = () => {
+    setShowPassword((prev) => !prev);
+  };
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       {/* <button onClick={getUser}>press</button> */}
@@ -101,20 +106,19 @@ export function LoginForm({
               <Field>
                 <div className="flex items-center">
                   <FieldLabel htmlFor="password">Mot de passe</FieldLabel>
-                  {/* <a
-                    href="#"
-                    className="ml-auto text-sm underline-offset-4 hover:underline"
-                  >
-                    Forgot your password?
-                  </a> */}
+                  <button onClick={toggleShowPassword} className="ml-auto">
+                    {showPassword ? <IconEyeClosed /> : <IconEye />}
+                  </button>
                 </div>
-                <Input
-                  id="password"
-                  type="password"
-                  required
-                  placeholder="123456789"
-                  onChange={(e) => setFormField("password", e.target.value)}
-                />
+                <div className="relative flex items-center">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    placeholder="123456789"
+                    onChange={(e) => setFormField("password", e.target.value)}
+                  />
+                </div>
               </Field>
               <Field>
                 <Button type="submit">Se connecter</Button>

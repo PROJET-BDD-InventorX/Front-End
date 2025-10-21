@@ -42,7 +42,7 @@ export function CategoryCombobox() {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
-          size="sm"
+          // size="ms"
           variant="outline"
           role="combobox"
           aria-expanded={open}

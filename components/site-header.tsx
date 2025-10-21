@@ -7,19 +7,23 @@ import { usePathname } from "next/navigation";
 
 const navMain = [
   {
+    title: "Accueil - README",
+    path: "/",
+  },
+  {
     title: "Équipements",
-    url: "/equipements",
+    path: "/equipements",
   },
   {
     title: "Emprunts",
-    url: "/emprunts",
+    path: "/emprunts",
   },
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
 
-  const title = navMain.find((item) => item.url === pathname)?.title;
+  const title = navMain.find((item) => item.path === pathname)?.title;
 
   return (
     <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">

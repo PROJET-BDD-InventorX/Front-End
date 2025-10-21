@@ -7,16 +7,17 @@ export function cn(...inputs: ClassValue[]) {
 
 const jwt = require("jsonwebtoken");
 export const createAccessToken = ({
-  email,
+  // email,
   id,
   status,
 }: {
-  email: string;
+  // email: string;
   id: number;
   status: "student" | "manager";
 }) => {
   const token = jwt.sign(
-    { email, sub_id: id, role: status },
+    // { email, sub_id: id, role: status },
+    { sub_id: id, role: status },
     process.env.JWT_SIGNATURE,
     {
       expiresIn: "1h",

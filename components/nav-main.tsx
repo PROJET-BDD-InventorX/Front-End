@@ -35,9 +35,10 @@ export function NavMain({
                 asChild
                 tooltip={item.title}
                 isActive={pathname == item.url}
+                size="custom"
               >
-                <Link href={item.url}>
-                  {item.icon && <item.icon />}
+                <Link className="font-medium" href={item.url}>
+                  {item.icon && <item.icon className="size-5" />}
                   {/* {item.icon && (
                     <IconWrap icon={item.icon} size={50} stroke={5} />
                   )} */}

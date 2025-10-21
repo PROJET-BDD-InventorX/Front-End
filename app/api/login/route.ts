@@ -70,14 +70,18 @@ export async function POST(request: Request) {
     );
     if (passwordsComparison) {
       // Equal => get data and generate a jwt
+      // const userData: {
+      //   email: string;
+      //   id: number;
+      //   status: "student" | "manager";
+      // } = { email: "admin@inventorx.com", id: 240333, status: "student" };
       const userData: {
-        email: string;
         id: number;
         status: "student" | "manager";
-      } = { email: "admin@inventorx.com", id: 240333, status: "student" };
+      } = { id: 240333, status: "student" };
 
       const accessToken = createAccessToken(userData);
-      console.log(accessToken);
+      console.log("accessToken", accessToken);
       if (accessToken) {
         cookieStore.set({
           name: "auth_token",

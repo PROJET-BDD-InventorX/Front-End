@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { useState } from "react";
 import { LoginForm } from "@/components/login-form";
 
 import LogoLine from "../logo-line";
