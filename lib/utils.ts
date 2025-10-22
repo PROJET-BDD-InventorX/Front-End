@@ -28,3 +28,22 @@ export const createAccessToken = ({
 
   return token;
 };
+
+export const logOut = async () => {
+  try {
+    const logOutRes = await fetch("/api/logout", {
+      method: "POST",
+    });
+
+    if (logOutRes.ok) {
+      // need to refresh in order to quit dashboard
+      window.location.reload();
+    } else {
+      // error with /logout api call
+      alert(logOutRes);
+    }
+  } catch (err) {
+    console.warn(err);
+    alert("Error");
+  }
+};

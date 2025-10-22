@@ -1,27 +1,9 @@
-// import { NextResponse } from "next/server";
-
-// export async function POST(request: Request) {
-//   try {
-//     const body = await request.json();
-//     console.log("ok");
-//     console.log(body);
-//     return NextResponse.json({ ok: true });
-//   } catch (error) {
-//     console.error("Newsletter subscription error:", error);
-//     return NextResponse.json(
-//       { error: "Internal server error" },
-//       { status: 500 }
-//     );
-//   }
-//   //   console.log("OK");
-//   //   return NextResponse.json({ ok: true });
-// }
-
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import bcrypt from "bcryptjs";
 import { createAccessToken } from "@/lib/utils";
+import { userData } from "@/lib/data";
 
 export async function POST(request: Request) {
   try {
@@ -75,12 +57,15 @@ export async function POST(request: Request) {
       //   id: number;
       //   status: "student" | "manager";
       // } = { email: "admin@inventorx.com", id: 240333, status: "student" };
-      const userData: {
-        id: number;
-        status: "student" | "manager";
-      } = { id: 240333, status: "student" };
+      // const userData: {
+      //   id: number;
+      //   status: "student" | "manager";
+      // } = { id: 240333, status: "student" };
 
-      const accessToken = createAccessToken(userData);
+      const accessToken = createAccessToken({
+        id: userData.id,
+        status: userData.status,
+      });
       console.log("accessToken", accessToken);
       if (accessToken) {
         cookieStore.set({

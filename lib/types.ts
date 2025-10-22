@@ -5,3 +5,10 @@ export type UserPublicData = {
   lastname: string;
   status: "student" | "manager";
 };
+
+export type NavPage = {
+  title: string;
+  url: string;
+  // icon: TablerIcon;
+  icon: string;
+};

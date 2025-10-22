@@ -22,21 +22,6 @@ import { ProjectCombobox } from "./project-combobox";
 import LogoLine from "./logo-line";
 import Link from "next/link";
 
-const data = {
-  navMain: [
-    {
-      title: "Équipements",
-      url: "/equipements",
-      icon: IconBuildingWarehouse,
-    },
-    {
-      title: "Emprunts",
-      url: "/emprunts",
-      icon: IconShoppingCart,
-    },
-  ],
-};
-
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="offcanvas" {...props}>
@@ -64,7 +49,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <Separator className="mt-4" />
           </SidebarGroupContent>
         </SidebarGroup>
-        <NavMain items={data.navMain} />
+        <NavMain />
       </SidebarContent>
 
       <SidebarFooter>

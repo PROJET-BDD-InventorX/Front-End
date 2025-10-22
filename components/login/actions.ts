@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { UserPublicData } from "@/lib/types";
+import { userData } from "@/lib/data";
 
 export async function getUserFromCookie() {
   const cookieStore = await cookies();
@@ -43,13 +44,13 @@ export async function getUserFromCookie() {
     // }
 
     // GET USER DATA FROM DB WITH ID
-    const userData: UserPublicData = {
-      email: "admin@inventorx.com",
-      id: 240111,
-      firstname: "Mathias",
-      lastname: "Bartolas",
-      status: "student",
-    };
+    // const userData: UserPublicData = {
+    //   email: "admin@inventorx.com",
+    //   id: 240111,
+    //   firstname: "Mathias",
+    //   lastname: "Bartolas",
+    //   status: "student",
+    // };
 
     console.log("User has been found : ", userData);
 

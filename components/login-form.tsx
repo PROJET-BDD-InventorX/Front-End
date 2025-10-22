@@ -7,12 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { IconEye, IconEyeClosed } from "@tabler/icons-react";
@@ -60,26 +55,12 @@ export function LoginForm({
     setFormData((prevData) => ({ ...prevData, [field]: text }));
   };
 
-  // const getUser = async () => {
-  //   try {
-  //     await fetch("/api/user", {
-  //       method: "GET",
-  //       credentials: "include", // important !
-  //     })
-  //       .then((r) => r.json())
-  //       .then(console.log);
-  //   } catch (err) {
-  //     console.log(err);
-  //   }
-  // };
-
   const toggleShowPassword = () => {
     setShowPassword((prev) => !prev);
   };
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      {/* <button onClick={getUser}>press</button> */}
       <Card>
         <CardHeader className="text-center">
           <CardTitle className="text-xl">Bonjour</CardTitle>
@@ -90,9 +71,6 @@ export function LoginForm({
         <CardContent>
           <form onSubmit={login}>
             <FieldGroup>
-              {/* <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
-                Or continue with
-              </FieldSeparator> */}
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input
@@ -106,8 +84,11 @@ export function LoginForm({
               <Field>
                 <div className="flex items-center">
                   <FieldLabel htmlFor="password">Mot de passe</FieldLabel>
-                  <button onClick={toggleShowPassword} className="ml-auto">
-                    {showPassword ? <IconEyeClosed /> : <IconEye />}
+                  <button
+                    onClick={toggleShowPassword}
+                    className="ml-auto cursor-pointer"
+                  >
+                    {!showPassword ? <IconEyeClosed /> : <IconEye />}
                   </button>
                 </div>
                 <div className="relative flex items-center">

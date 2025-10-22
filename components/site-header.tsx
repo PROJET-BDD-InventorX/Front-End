@@ -2,28 +2,14 @@
 
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { pathnames } from "@/lib/data";
 
 import { usePathname } from "next/navigation";
-
-const navMain = [
-  {
-    title: "Accueil - README",
-    path: "/",
-  },
-  {
-    title: "Équipements",
-    path: "/equipements",
-  },
-  {
-    title: "Emprunts",
-    path: "/emprunts",
-  },
-];
 
 export function SiteHeader() {
   const pathname = usePathname();
 
-  const title = navMain.find((item) => item.path === pathname)?.title;
+  const title = pathnames.find((item) => item.path === pathname)?.title;
 
   return (
     <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
