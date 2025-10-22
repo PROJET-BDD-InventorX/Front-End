@@ -9,6 +9,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { products } from "@/lib/data";
+import { IconCheck } from "@tabler/icons-react";
 import { Dispatch, SetStateAction } from "react";
 
 export default function ProductsList({
@@ -22,15 +23,28 @@ export default function ProductsList({
 }) {
   return (
     <ul className="w-full">
-      <ItemGroup className="grid grid-cols-3 lg:grid-cols-4 gap-4">
+      <ItemGroup className="grid grid-cols-3 lg:grid-cols-4 gap-4 cursor-pointer">
         {products.map((product, index) => {
           const isActive = selectedItems.includes(product.id);
+
+          const { id, name, category, description, quantity } = product;
+
+          const toggleSelectItem = () => {
+            if (isActive) {
+              // Remove item from selection
+              setSelectedItems((prev) => prev.filter((item) => item !== id));
+            } else {
+              // Add item to selection
+              setSelectedItems((prev) => [...prev, id]);
+            }
+          };
 
           return (
             <Item
               key={index}
               variant="outline"
               className="items-start flex content-start relative"
+              onClick={toggleSelectItem}
             >
               <ItemHeader className="">
                 {/* <Image
@@ -45,24 +59,30 @@ export default function ProductsList({
 
               <ItemContent className="h-fit">
                 <ItemTitle className="text-xl font-semibold leading-6">
-                  {product.name}
+                  {name}
                 </ItemTitle>
                 <Badge className="mt-1" variant="outline">
-                  {product.category}
+                  {category}
                 </Badge>
                 <ItemDescription className="line-clamp-4 mt-2">
-                  {product.description}
+                  {description}
                 </ItemDescription>
                 <ul className="mt-1 flex flex-col gap-1">
                   <li>
                     <span className="font-medium">Disponibles :</span>{" "}
-                    {product.quantity}
+                    {quantity}
                   </li>
                 </ul>
               </ItemContent>
               {selectionMode && (
-                <div className="absolute bg-blue-500 rounded h-10 w-10 top-0 right-0">
-                  {isActive && <p>ACTIF</p>}
+                <div className="absolute top-2 right-2 bg-white p-[1.5px] border-[1.5px] border-blue-500 rounded-full">
+                  <div
+                    className={`${
+                      isActive && "bg-blue-500"
+                    } rounded-full flex items-center justify-center p-[2px]`}
+                  >
+                    <IconCheck className="size-4" color="white" />
+                  </div>
                 </div>
               )}
             </Item>

@@ -4,7 +4,12 @@ import { CategoryCombobox } from "@/components/category-combobox";
 import ProductsList from "@/components/lists/products/ProductsList";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
-import { IconColorPicker, IconSelect, IconX } from "@tabler/icons-react";
+import {
+  IconColorPicker,
+  IconSelect,
+  IconSend,
+  IconX,
+} from "@tabler/icons-react";
 import { useContext, useState } from "react";
 import { CurrentProjectIDContext } from "../providers";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,6 +26,7 @@ export default function Page() {
 
   const toggleSelectionMode = () => {
     setSelectionMode((prev) => !prev);
+    setSelectedItems([]);
   };
 
   const context = useContext(CurrentProjectIDContext);
@@ -117,6 +123,16 @@ export default function Page() {
                     <IconX className="size-5" />
                     Annuler
                   </Button>
+                  {selectedItems.length > 0 && (
+                    <Button
+                      onClick={toggleSelectionMode}
+                      variant="outline"
+                      className="text-md"
+                    >
+                      <IconSend className="size-5" />
+                      Demander
+                    </Button>
+                  )}
                 </>
               ) : (
                 <>
