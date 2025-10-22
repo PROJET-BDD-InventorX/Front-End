@@ -1,22 +1,28 @@
 "use client";
 
 import { CategoryCombobox } from "@/components/category-combobox";
-import { ChartAreaInteractive } from "@/components/chart-area-interactive";
 import ProductsList from "@/components/lists/products/ProductsList";
-import { SearchForm } from "@/components/search-form";
-import { SectionCards } from "@/components/section-cards";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
-import { IconSelect } from "@tabler/icons-react";
-import { useContext } from "react";
+import { IconColorPicker, IconSelect, IconX } from "@tabler/icons-react";
+import { useContext, useState } from "react";
 import { CurrentProjectIDContext } from "../providers";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { ProductItem } from "@/lib/types";
 
 export default function Page() {
+  const [selectionMode, setSelectionMode] = useState<boolean>(false);
+  const [selectedItems, setSelectedItems] = useState<number[]>([]);
+
+  const toggleSelectionMode = () => {
+    setSelectionMode((prev) => !prev);
+  };
+
   const context = useContext(CurrentProjectIDContext);
 
   if (!context)
@@ -67,7 +73,11 @@ export default function Page() {
                   <CategoryCombobox />
                 </div>
 
-                <ProductsList />
+                <ProductsList
+                  selectedItems={selectedItems}
+                  setSelectedItems={setSelectedItems}
+                  selectionMode={selectionMode}
+                />
               </>
             ) : (
               <Card className="@container/card">
@@ -87,14 +97,42 @@ export default function Page() {
       </div>
 
       {/* Action Buttons in foreground */}
-      <div className="flex items-center justify-center w-full">
-        <div className="flex gap-5 bottom-15 fixed">
-          <Button variant="default" className="text-md" size="lg">
-            <IconSelect stroke={2.5} />
-            Sélectionner
-          </Button>
-        </div>
-        {/* <div className="flex gap-5 bottom-15 fixed">
+      {currentProjectID && (
+        <>
+          <div className="flex items-center justify-center w-full">
+            <div className="flex gap-5 bottom-15 fixed items-center">
+              {selectionMode ? (
+                <>
+                  {/* <Badge variant={"default"} className="">
+                    {selectedItems.length} éléments sélectionnés
+                  </Badge> */}
+                  <Button variant={"noAction"} size={"sm"}>
+                    {selectedItems.length} éléments sélectionnés
+                  </Button>
+                  <Button
+                    onClick={toggleSelectionMode}
+                    variant="outline"
+                    className="text-md"
+                  >
+                    <IconX className="size-5" />
+                    Annuler
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    onClick={toggleSelectionMode}
+                    variant="default"
+                    className="text-md"
+                    // size="lg"
+                  >
+                    <IconColorPicker className="size-5" />
+                    Sélectionner
+                  </Button>
+                </>
+              )}
+            </div>
+            {/* <div className="flex gap-5 bottom-15 fixed">
           <Button
             variant="secondary"
             className="text-lg shadow-xl bg-border"
@@ -104,7 +142,9 @@ export default function Page() {
             Sélectionner
           </Button>
         </div> */}
-      </div>
+          </div>
+        </>
+      )}
     </>
   );
 }

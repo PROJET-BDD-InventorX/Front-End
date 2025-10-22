@@ -12,3 +12,12 @@ export type NavPage = {
   // icon: TablerIcon;
   icon: string;
 };
+
+export type ProductItem = {
+  name: string;
+  category: string;
+  description: string;
+  quantity: number;
+  image: null;
+  id: number;
+};
