@@ -1,3 +1,4 @@
+import { SelectedProductsContext } from "@/app/providers";
 import { Badge } from "@/components/ui/badge";
 
 import {
@@ -8,34 +9,47 @@ import {
   ItemHeader,
   ItemTitle,
 } from "@/components/ui/item";
+import { Spinner } from "@/components/ui/spinner";
 import { products } from "@/lib/data";
 import { IconCheck } from "@tabler/icons-react";
-import { Dispatch, SetStateAction } from "react";
+import { useContext } from "react";
 
 export default function ProductsList({
-  selectedItems,
-  setSelectedItems,
   selectionMode,
 }: {
-  selectedItems: number[];
-  setSelectedItems: Dispatch<SetStateAction<number[]>>;
   selectionMode: boolean;
 }) {
+  const selectedProductsContext = useContext(SelectedProductsContext);
+  if (!selectedProductsContext) {
+    return (
+      <>
+        <Spinner />
+      </>
+    );
+  }
+  const { selectedProducts, setSelectedProducts } = selectedProductsContext;
+
   return (
     <ul className="w-full">
-      <ItemGroup className="grid grid-cols-3 lg:grid-cols-4 gap-4 cursor-pointer">
+      <ItemGroup className="grid grid-cols-3 lg:grid-cols-4 gap-4">
         {products.map((product, index) => {
-          const isActive = selectedItems.includes(product.id);
+          const isActive = selectedProducts.some(
+            (productB) => productB.id === product.id
+          );
 
           const { id, name, category, description, quantity } = product;
 
           const toggleSelectItem = () => {
-            if (isActive) {
-              // Remove item from selection
-              setSelectedItems((prev) => prev.filter((item) => item !== id));
-            } else {
-              // Add item to selection
-              setSelectedItems((prev) => [...prev, id]);
+            if (selectionMode) {
+              if (isActive) {
+                // Remove item from selection
+                setSelectedProducts((prev) =>
+                  prev.filter((item) => item.id !== id)
+                );
+              } else {
+                // Add item with default quantity 1
+                setSelectedProducts((prev) => [...prev, { id, quantity: 1 }]);
+              }
             }
           };
 
@@ -43,7 +57,9 @@ export default function ProductsList({
             <Item
               key={index}
               variant="outline"
-              className="items-start flex content-start relative"
+              className={`items-start flex content-start relative ${
+                selectionMode && "cursor-pointer"
+              }`}
               onClick={toggleSelectItem}
             >
               <ItemHeader className="">

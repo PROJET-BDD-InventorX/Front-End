@@ -1,5 +1,4 @@
-import { IconBuildingWarehouse, IconShoppingCart } from "@tabler/icons-react";
-import { ProductItem, UserPublicData } from "./types";
+import { ProductItem, Project, UserPublicData } from "./types";
 
 export const pathnames = [
   {
@@ -18,6 +17,11 @@ export const pathnames = [
     title: "Demandes",
     path: "/demandes",
   },
+  {
+    title: "Équipements / Envoi de la demande",
+    path: "/equipements/envoi-de-la-demande",
+  },
+  { title: "Compte", path: "/compte" },
 ];
 
 export const defaultPages = [
@@ -33,6 +37,43 @@ export const defaultPages = [
   },
 ];
 
+// {
+//   value: "project-bdd-1",
+//   label: "Projet BDD 1",
+//   id: 1,
+// },
+// {
+//   value: "water-matters",
+//   label: "Water Matters",
+//   id: 2,
+// },
+// {
+//   value: "project-bdd-2",
+//   label: "Projet BDD 2",
+//   id: 3,
+// },
+
+export const projects: Project[] = [
+  {
+    name: "Projet BDD 1",
+    id: 1,
+    description: "Ceci est la description du projet",
+    respID: 24001,
+  },
+  {
+    name: "Water Matters",
+    id: 2,
+    description: "Description de Water Matters",
+    respID: 24001,
+  },
+  {
+    name: "Projet BDD 2",
+    id: 3,
+    description: "Ceci est la description du projet 0",
+    respID: 24003,
+  },
+];
+
 export const userData: UserPublicData = {
   email: "admin@inventorx.com",
   id: 240111,
@@ -40,6 +81,7 @@ export const userData: UserPublicData = {
   lastname: "Bartolas",
   //   status: "student",
   status: "manager",
+  projects: projects.length,
 };
 
 export const products: ProductItem[] = [

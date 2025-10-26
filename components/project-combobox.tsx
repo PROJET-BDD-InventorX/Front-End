@@ -4,7 +4,7 @@ import * as React from "react";
 import { useContext, useEffect } from "react";
 import { CheckIcon, ChevronsUpDownIcon } from "lucide-react";
 
-import { cn } from "@/lib/utils";
+import { cn, generateProjectValue } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -21,25 +21,26 @@ import {
 } from "@/components/ui/popover";
 import { CurrentProjectIDContext } from "@/app/providers";
 import { Spinner } from "./ui/spinner";
+import { projects } from "@/lib/data";
 
 // bug avec id = 0 du au currentProjectID ? (considère donc 0 comme false)
-const projects = [
-  {
-    value: "project-bdd-1",
-    label: "Projet BDD 1",
-    id: 1,
-  },
-  {
-    value: "water-matters",
-    label: "Water Matters",
-    id: 2,
-  },
-  {
-    value: "project-bdd-2",
-    label: "Projet BDD 2",
-    id: 3,
-  },
-];
+// const projects = [
+//   {
+//     value: "project-bdd-1",
+//     label: "Projet BDD 1",
+//     id: 1,
+//   },
+//   {
+//     value: "water-matters",
+//     label: "Water Matters",
+//     id: 2,
+//   },
+//   {
+//     value: "project-bdd-2",
+//     label: "Projet BDD 2",
+//     id: 3,
+//   },
+// ];
 
 export function ProjectCombobox() {
   const [open, setOpen] = React.useState(false);
@@ -57,7 +58,7 @@ export function ProjectCombobox() {
 
   const handleSetCurrentProject = (projectValue: string) => {
     const projectID = projects.find(
-      (project) => project.value === projectValue
+      (project) => generateProjectValue(project.name) === projectValue
     )?.id;
     // Only treat undefined as "not found" — avoid falsy check so id = 0 is valid
     if (typeof projectID === "undefined") {
@@ -79,7 +80,7 @@ export function ProjectCombobox() {
           className="w-[200px] justify-between"
         >
           {currentProjectID
-            ? projects.find((project) => project.id === currentProjectID)?.label
+            ? projects.find((project) => project.id === currentProjectID)?.name
             : "Projet"}
           <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
@@ -94,7 +95,7 @@ export function ProjectCombobox() {
               {projects.map((project) => (
                 <CommandItem
                   key={project.id}
-                  value={project.value}
+                  value={generateProjectValue(project.name)}
                   onSelect={(currentValue) => {
                     handleSetCurrentProject(currentValue);
                   }}
@@ -107,7 +108,7 @@ export function ProjectCombobox() {
                         : "opacity-0"
                     )}
                   />
-                  {project.label}
+                  {project.name}
                 </CommandItem>
               ))}
             </CommandGroup>

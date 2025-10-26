@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionCards } from "@/components/section-cards";
 import { SiteHeader } from "@/components/site-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -10,16 +11,18 @@ export default function Page() {
       <div className="flex flex-1 flex-col">
         <div className="@container/main flex flex-1 flex-col gap-2">
           <div className="dashboard-x-padding flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-            <Card className="@container/card">
-              <CardHeader>
-                <CardTitle>Page de demandes</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground max-w-2xl">
-                  Traitez ici les différentes demandes des étudiants.
-                </p>
-              </CardContent>
-            </Card>
+            <SectionCards>
+              <Card className="@container/card">
+                <CardHeader>
+                  <CardTitle>Page de demandes</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground max-w-2xl">
+                    Traitez ici les différentes demandes des étudiants.
+                  </p>
+                </CardContent>
+              </Card>
+            </SectionCards>
           </div>
         </div>
       </div>

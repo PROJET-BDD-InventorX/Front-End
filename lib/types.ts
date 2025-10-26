@@ -4,6 +4,7 @@ export type UserPublicData = {
   firstname: string;
   lastname: string;
   status: "student" | "manager";
+  projects: number | null;
 };
 
 export type NavPage = {
@@ -20,4 +21,11 @@ export type ProductItem = {
   quantity: number;
   image: null;
   id: number;
+};
+
+export type Project = {
+  name: string;
+  id: number;
+  respID: number;
+  description: string;
 };

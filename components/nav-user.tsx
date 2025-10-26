@@ -26,6 +26,7 @@ import { useContext } from "react";
 import { UserPublicDataContext } from "@/app/providers";
 import { Spinner } from "./ui/spinner";
 import { logOut } from "@/lib/utils";
+import Link from "next/link";
 
 export function NavUser() {
   const { isMobile } = useSidebar();
@@ -108,9 +109,11 @@ export function NavUser() {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem>
-                  <IconUserCircle />
-                  Account
+                <DropdownMenuItem asChild>
+                  <Link href={"/compte"}>
+                    <IconUserCircle />
+                    Compte
+                  </Link>
                 </DropdownMenuItem>
                 {/* <DropdownMenuItem>
                 <IconNotification />

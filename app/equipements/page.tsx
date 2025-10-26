@@ -4,34 +4,24 @@ import { CategoryCombobox } from "@/components/category-combobox";
 import ProductsList from "@/components/lists/products/ProductsList";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
-import {
-  IconColorPicker,
-  IconSelect,
-  IconSend,
-  IconX,
-} from "@tabler/icons-react";
+import { IconColorPicker, IconSend, IconX } from "@tabler/icons-react";
 import { useContext, useState } from "react";
-import { CurrentProjectIDContext } from "../providers";
+import { CurrentProjectIDContext, SelectedProductsContext } from "../providers";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-import { ProductItem } from "@/lib/types";
+import Link from "next/link";
+import { SectionCards } from "@/components/section-cards";
 
 export default function Page() {
   const [selectionMode, setSelectionMode] = useState<boolean>(false);
-  const [selectedItems, setSelectedItems] = useState<number[]>([]);
 
-  const toggleSelectionMode = () => {
-    setSelectionMode((prev) => !prev);
-    setSelectedItems([]);
-  };
+  const currentProjectIDContext = useContext(CurrentProjectIDContext);
+  const selectedProductsContext = useContext(SelectedProductsContext);
 
-  const context = useContext(CurrentProjectIDContext);
-
-  if (!context)
+  if (!currentProjectIDContext || !selectedProductsContext)
     return (
       <>
         <SiteHeader />
@@ -45,7 +35,15 @@ export default function Page() {
       </>
     );
 
-  const { currentProjectID, setCurrentProjectID } = context;
+  const { currentProjectID, setCurrentProjectID } = currentProjectIDContext;
+  const { selectedProducts, setSelectedProducts } = selectedProductsContext;
+
+  const toggleSelectionMode = () => {
+    if (selectionMode) {
+      setSelectedProducts([]);
+    }
+    setSelectionMode((prev) => !prev);
+  };
 
   return (
     <>
@@ -79,24 +77,22 @@ export default function Page() {
                   <CategoryCombobox />
                 </div>
 
-                <ProductsList
-                  selectedItems={selectedItems}
-                  setSelectedItems={setSelectedItems}
-                  selectionMode={selectionMode}
-                />
+                <ProductsList selectionMode={selectionMode} />
               </>
             ) : (
-              <Card className="@container/card">
-                <CardHeader>
-                  <CardTitle>Désolé</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground max-w-2xl">
-                    Vous devez sélectionner un projet dans la barre de menu
-                    avant de continuer !
-                  </p>
-                </CardContent>
-              </Card>
+              <SectionCards>
+                <Card className="@container/card">
+                  <CardHeader>
+                    <CardTitle>Désolé</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-muted-foreground max-w-2xl">
+                      Vous devez sélectionner un projet dans la barre de menu
+                      avant de continuer !
+                    </p>
+                  </CardContent>
+                </Card>
+              </SectionCards>
             )}
           </div>
         </div>
@@ -113,7 +109,8 @@ export default function Page() {
                     {selectedItems.length} éléments sélectionnés
                   </Badge> */}
                   <Button variant={"noAction"} size={"sm"}>
-                    {selectedItems.length} éléments sélectionnés
+                    {selectedProducts ? selectedProducts.length : 0} éléments
+                    sélectionnés
                   </Button>
                   <Button
                     onClick={toggleSelectionMode}
@@ -123,14 +120,19 @@ export default function Page() {
                     <IconX className="size-5" />
                     Annuler
                   </Button>
-                  {selectedItems.length > 0 && (
-                    <Button
-                      onClick={toggleSelectionMode}
-                      variant="outline"
-                      className="text-md"
-                    >
-                      <IconSend className="size-5" />
-                      Demander
+                  {selectedProducts && selectedProducts.length > 0 && (
+                    <Button asChild variant="outline" className="text-md">
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href={"/equipements/envoi-de-la-demande"}
+                        onClick={() => {
+                          setSelectionMode(false);
+                        }}
+                      >
+                        <IconSend className="size-5" />
+                        Demander
+                      </a>
                     </Button>
                   )}
                 </>
@@ -148,16 +150,6 @@ export default function Page() {
                 </>
               )}
             </div>
-            {/* <div className="flex gap-5 bottom-15 fixed">
-          <Button
-            variant="secondary"
-            className="text-lg shadow-xl bg-border"
-            size="lg"
-          >
-            <IconSelect stroke={2.5} />
-            Sélectionner
-          </Button>
-        </div> */}
           </div>
         </>
       )}

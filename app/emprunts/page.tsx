@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionCards } from "@/components/section-cards";
 import { SiteHeader } from "@/components/site-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -14,17 +15,19 @@ export default function Page() {
             <div className="dashboard-x-padding">
               <ChartAreaInteractive />
             </div> */}
-            <Card className="@container/card">
-              <CardHeader>
-                <CardTitle>Page d'emprunts</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground max-w-2xl">
-                  Vous verrez ici vos différents emprunts ou tous les emprunts
-                  effectués pas des étudiants en fonction de votre rôle.
-                </p>
-              </CardContent>
-            </Card>
+            <SectionCards>
+              <Card className="@container/card">
+                <CardHeader>
+                  <CardTitle>Page d'emprunts</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground max-w-2xl">
+                    Vous verrez ici vos différents emprunts ou tous les emprunts
+                    effectués pas des étudiants en fonction de votre rôle.
+                  </p>
+                </CardContent>
+              </Card>
+            </SectionCards>
           </div>
         </div>
       </div>

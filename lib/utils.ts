@@ -29,6 +29,14 @@ export const createAccessToken = ({
   return token;
 };
 
+export const generateProjectValue = (name: string) => {
+  return name
+    .toLowerCase() // tout en minuscules
+    .trim() // enlever les espaces début/fin
+    .replace(/\s+/g, "-") // remplacer les espaces par des tirets
+    .replace(/[^a-z0-9-]/g, ""); // enlever tous les caractères spéciaux sauf les tirets
+};
+
 export const logOut = async () => {
   try {
     const logOutRes = await fetch("/api/logout", {
