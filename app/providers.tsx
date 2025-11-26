@@ -8,6 +8,8 @@ import {
   useEffect,
   useState,
 } from "react";
+import moment from "moment";
+import "moment/locale/fr";
 
 type UserPublicDataContextType = {
   userPublicData: UserPublicData | null;
@@ -103,6 +105,15 @@ export default function Providers({
       localStorage.removeItem("storedCurrentProjectID");
     }
   }, [currentProjectID]);
+
+  // Ensure Moment uses French locale on the client
+  useEffect(() => {
+    try {
+      moment.locale("fr");
+    } catch (e) {
+      // ignore
+    }
+  }, []);
 
   useEffect(() => {
     localStorage.setItem(

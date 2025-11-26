@@ -15,12 +15,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
-import { Separator } from "@/components/ui/separator";
 import { SectionCards } from "@/components/section-cards";
 
 export default function Page() {
-  const [selectionMode, setSelectionMode] = useState<boolean>(false);
-
   const userPublicDataContext = useContext(UserPublicDataContext);
   const currentProjectIDContext = useContext(CurrentProjectIDContext);
   const selectedProductsContext = useContext(SelectedProductsContext);
@@ -36,12 +33,32 @@ export default function Page() {
         <div className="flex flex-1 flex-col">
           <div className="@container/main flex flex-1 flex-col gap-2">
             <div className="dashboard-x-padding flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-              <Spinner />
+              <Spinner className="self-center" />
+              <SectionCards>
+                <Card className="@container/card">
+                  <CardHeader>
+                    <CardTitle>Page d'Équipements</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-muted-foreground">
+                      Vous verrez ici les différentes produits qu'il est
+                      possible d'emprunter.
+                    </p>
+                  </CardContent>
+                </Card>
+              </SectionCards>
             </div>
           </div>
         </div>
       </>
     );
+
+  const [selectionMode, setSelectionMode] = useState<boolean>(false);
+
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [filteredProductsTrigger, setFilteredProductsTrigger] =
+    useState<number>(0);
 
   const { userPublicData } = userPublicDataContext;
   const { currentProjectID, setCurrentProjectID } = currentProjectIDContext;
@@ -68,27 +85,39 @@ export default function Page() {
                 <div className="flex gap-5 w-full">
                   {/* <SearchForm /> */}
                   <div className="flex w-full max-w-sm items-center gap-2 relative">
-                    {/* <Input
-                      type="search"
-                      enterKeyHint="search"
-                      placeholder="Matériel"
-                      className="pl-8"
-                    /> */}
                     <Input
+                      className="pl-10"
                       type="search"
                       enterKeyHint="search"
                       placeholder="Matériel"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          // trigger filter
+                          setFilteredProductsTrigger((n) => n + 1);
+                        }
+                      }}
                     />
-                    <Button type="submit" variant="outline">
-                      <Search className="pointer-events-none opacity-50" />
-                    </Button>
-                    {/* <Search className="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 opacity-50 select-none" /> */}
+                    <Search
+                      size={20}
+                      className="absolute left-3 pointer-events-none opacity-50"
+                    />
                   </div>
-                  <Separator orientation="vertical" />
-                  <CategoryCombobox />
+                  <CategoryCombobox
+                    value={selectedCategory}
+                    onChange={setSelectedCategory}
+                  />
                 </div>
 
-                <ProductsList selectionMode={selectionMode} />
+                <ProductsList
+                  selectionMode={selectionMode}
+                  filters={{
+                    query: searchQuery,
+                    category: selectedCategory,
+                    trigger: filteredProductsTrigger,
+                  }}
+                />
               </>
             ) : (
               <SectionCards>
@@ -97,9 +126,19 @@ export default function Page() {
                     <CardTitle>Désolé</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-muted-foreground max-w-2xl">
+                    <p className="text-muted-foreground">
                       Vous devez sélectionner un projet dans la barre de menu
                       avant de continuer !
+                    </p>
+                    <p>
+                      Vous trouvez que ce message ne devrait pas s'afficher ?
+                      Essayez de&nbsp;
+                      <button
+                        onClick={() => window.location.reload()}
+                        className="underline text-blue-600 hover:text-blue-800 cursor-pointer"
+                      >
+                        rafraîchir la page
+                      </button>
                     </p>
                   </CardContent>
                 </Card>

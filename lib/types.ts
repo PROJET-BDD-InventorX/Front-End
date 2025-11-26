@@ -19,7 +19,11 @@ export type ProductItem = {
   category: string;
   description: string;
   quantity: number;
+  /** nombre d'unités disponibles (quantity - borrowed - damaged) */
+  available?: number;
   image: null;
+  damaged?: number;
+  borrowed?: number;
   id: number;
 };
 
@@ -28,4 +32,17 @@ export type Project = {
   id: number;
   respID: number;
   description: string;
+};
+
+export type Loan = {
+  // products: number[];
+  productsLength: number;
+  userID: number;
+  projectManagerID: number;
+  sendingDate: Date;
+  returnDate: Date | null;
+  id: number;
+  project: string;
+  course: string;
+  status: "En attente" | "Validé" | "Refusé" | "Retourné";
 };

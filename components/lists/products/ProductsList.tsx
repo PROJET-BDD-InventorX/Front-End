@@ -21,16 +21,37 @@ import {
   ItemHeader,
   ItemTitle,
 } from "@/components/ui/item";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { products } from "@/lib/data";
 import { IconCheck } from "@tabler/icons-react";
-import { EllipsisVerticalIcon, MoreHorizontalIcon } from "lucide-react";
-import { useContext, useState } from "react";
+import { MoreVerticalIcon } from "lucide-react";
+import { useContext, useState, useEffect } from "react";
+import { Separator } from "@/components/ui/separator";
+
+type Filters = {
+  query?: string;
+  category?: string;
+  trigger?: number;
+};
 
 export default function ProductsList({
   selectionMode,
+  products: productsProp,
+  filters,
 }: {
   selectionMode: boolean;
+  products?: typeof products;
+  filters?: Filters;
 }) {
   const userPublicDataContext = useContext(UserPublicDataContext);
   const selectedProductsContext = useContext(SelectedProductsContext);
@@ -38,7 +59,7 @@ export default function ProductsList({
   if (!selectedProductsContext || !userPublicDataContext) {
     return (
       <>
-        <Spinner />
+        <Spinner className="self-center" />
       </>
     );
   }
@@ -48,114 +69,214 @@ export default function ProductsList({
 
   const { status } = userPublicData ?? {};
 
-  const [showNewDialog, setShowNewDialog] = useState(false);
-  const [showShareDialog, setShowShareDialog] = useState(false);
+  const [showAlertDialog, setShowAlertDialog] = useState<boolean>(false);
+  // Keep a default list (base) and a displayed list to avoid reloading data repeatedly
+  const baseProducts = productsProp ?? products;
+  const [displayedProducts, setDisplayedProducts] = useState(baseProducts);
+
+  // Apply filters when trigger changes (or when filters change)
+  // Filter effect
+  useEffect(() => {
+    if (!filters) {
+      setDisplayedProducts(baseProducts);
+      return;
+    }
+
+    const { query = "", category = "" } = filters;
+    const q = query.trim().toLowerCase();
+
+    const filtered = baseProducts.filter((p) => {
+      const matchName = q ? p.name.toLowerCase().includes(q) : true;
+      const matchCategory = category
+        ? p.category.toLowerCase().includes(category.toLowerCase())
+        : true;
+      return matchName && matchCategory;
+    });
+
+    setDisplayedProducts(filtered);
+  }, [filters?.trigger, filters?.query, filters?.category]);
+
+  const handleEditProduct = (id: number) => {
+    // Implement edit product logic here
+    alert(`Edit product with ID ${id} needs to be implemented.`);
+  };
+
+  const handleCopyID = (id: number) => {
+    navigator.clipboard.writeText(id.toString()).then(() => {
+      setShowAlertDialog(true);
+    });
+  };
+
+  const handleExportCSV = (id: number) => {
+    alert("Export to CSV functionality to be implemented.");
+  };
 
   return (
-    <ItemGroup className="grid grid-cols-3 lg:grid-cols-4 gap-4 w-full">
-      {products.map((product, index) => {
-        const isActive = selectedProducts.some(
-          (productB) => productB.id === product.id
-        );
+    <>
+      <ItemGroup className="grid grid-cols-3 lg:grid-cols-4 gap-4 w-full">
+        {displayedProducts.map((product, index) => {
+          const isActive = selectedProducts.some(
+            (productB) => productB.id === product.id
+          );
 
-        const { id, name, category, description, quantity } = product;
+          const {
+            id,
+            name,
+            category,
+            description,
+            quantity,
+            borrowed,
+            damaged,
+            available,
+          } = product;
 
-        const toggleSelectItem = () => {
-          if (selectionMode) {
-            if (isActive) {
-              // Remove item from selection
-              setSelectedProducts((prev) =>
-                prev.filter((item) => item.id !== id)
-              );
-            } else {
-              // Add item with default quantity 1
-              setSelectedProducts((prev) => [...prev, { id, quantity: 1 }]);
+          const toggleSelectItem = () => {
+            if (selectionMode) {
+              if (isActive) {
+                // Remove item from selection
+                setSelectedProducts((prev) =>
+                  prev.filter((item) => item.id !== id)
+                );
+              } else {
+                // Add item with default quantity 1
+                setSelectedProducts((prev) => [...prev, { id, quantity: 1 }]);
+              }
             }
-          }
-        };
+          };
 
-        return (
-          <Item
-            key={index}
-            variant="outline"
-            className={`items-start flex content-start relative ${
-              selectionMode && "cursor-pointer"
-            }`}
-            onClick={toggleSelectItem}
-          >
-            <ItemHeader className="">
-              {/* <Image
+          return (
+            <Item
+              key={index}
+              variant="outline"
+              className={`items-start flex content-start relative ${
+                selectionMode && "cursor-pointer"
+              }`}
+              onClick={toggleSelectItem}
+            >
+              <ItemHeader className="">
+                {/* <Image
                 src={product.image}
                 alt={product.name}
                 width={128}
                 height={128}
                 className="aspect-square w-full rounded-sm object-cover"
               /> */}
-              <div className="aspect-3/2 w-full rounded-sm object-cover bg-gray-300"></div>
-            </ItemHeader>
+                <div className="aspect-3/2 w-full rounded-sm object-cover bg-gray-300"></div>
+              </ItemHeader>
 
-            <ItemContent className="h-fit">
-              <ItemTitle className="text-xl font-semibold leading-6">
-                {name}
-              </ItemTitle>
-              <Badge className="mt-1" variant="outline">
-                {category}
-              </Badge>
-              <ItemDescription className="line-clamp-4 mt-2">
-                {description}
-              </ItemDescription>
-              <ul className="mt-1 flex flex-col gap-1">
-                <li>
-                  <span className="font-medium">Disponibles :</span> {quantity}
-                </li>
-              </ul>
-            </ItemContent>
+              <ItemContent className="h-fit">
+                <ItemTitle className="text-xl font-semibold leading-6">
+                  {name}
+                </ItemTitle>
+                <Badge className="mt-1" variant="outline">
+                  {category}
+                </Badge>
+                <ItemDescription className="line-clamp-4 mt-2">
+                  {description}
+                </ItemDescription>
+                <ul className="mt-2 flex flex-col gap-0.5">
+                  <li className="mb-1.5">
+                    <Separator />
+                  </li>
+                  {status === "manager" ? (
+                    <>
+                      <li className="">
+                        <span className="font-medium">Disponibles :</span>{" "}
+                        <span className="text-green-500">
+                          {quantity - damaged - borrowed}
+                        </span>
+                      </li>
+                      <li className="">
+                        <span className="font-medium">Empruntés :</span>{" "}
+                        <span className="text-orange-400">{borrowed}</span>
+                      </li>
+                      <li className="">
+                        <span className="font-medium">Endommagés :</span>{" "}
+                        <span className="text-red-500">{damaged}</span>
+                      </li>
+                      <li className="my-1.5">
+                        <Separator />
+                      </li>
+                      <li className="">
+                        <span className="font-medium">Total :</span> {quantity}
+                      </li>
+                    </>
+                  ) : (
+                    <li className="">
+                      <span className="font-medium">Disponibles :</span>{" "}
+                      <span className="text-green-500">{available}</span>
+                    </li>
+                  )}
+                </ul>
+              </ItemContent>
 
-            {selectionMode && (
-              <div className="absolute top-2 right-2 bg-white p-[1.5px] border-[1.5px] border-blue-500 rounded-full">
-                <div
-                  className={`${
-                    isActive && "bg-blue-500"
-                  } rounded-full flex items-center justify-center p-[2px]`}
-                >
-                  <IconCheck className="size-4" color="white" />
+              {selectionMode && (
+                <div className="absolute top-2 right-2 bg-white p-[1.5px] border-[1.5px] border-blue-500 rounded-full">
+                  <div
+                    className={`${
+                      isActive && "bg-blue-500"
+                    } rounded-full flex items-center justify-center p-[2px]`}
+                  >
+                    <IconCheck className="size-4" color="white" />
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {status === "manager" && (
-              <div className="absolute top-2 right-2 cursor-pointer">
-                {/* <EllipsisVerticalIcon /> */}
-                <DropdownMenu modal={false}>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="outline"
-                      aria-label="Open menu"
-                      size="icon-sm"
-                    >
-                      <MoreHorizontalIcon />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-40" align="end">
-                    <DropdownMenuLabel>File Actions</DropdownMenuLabel>
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem onSelect={() => setShowNewDialog(true)}>
-                        New File...
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onSelect={() => setShowShareDialog(true)}
+              {status === "manager" && (
+                <div className="absolute top-2 right-2 cursor-pointer">
+                  <DropdownMenu modal={false}>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="outline"
+                        aria-label="Open menu"
+                        size="icon-sm"
                       >
-                        Share...
-                      </DropdownMenuItem>
-                      <DropdownMenuItem disabled>Download</DropdownMenuItem>
-                    </DropdownMenuGroup>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            )}
-          </Item>
-        );
-      })}
-    </ItemGroup>
+                        <MoreVerticalIcon />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      className="w-40 **:leading-4"
+                      align="end"
+                    >
+                      <DropdownMenuLabel className="leading-4.5!">
+                        Actions sur {name}
+                      </DropdownMenuLabel>
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem
+                          onSelect={() => handleEditProduct(id)}
+                        >
+                          Modifier
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => handleCopyID(id)}>
+                          Copier l'Identifiant
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => handleExportCSV(id)}>
+                          Exporter au Format .csv
+                        </DropdownMenuItem>
+                      </DropdownMenuGroup>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              )}
+            </Item>
+          );
+        })}
+      </ItemGroup>
+
+      <AlertDialog open={showAlertDialog} onOpenChange={setShowAlertDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Identifiant Copié !</AlertDialogTitle>
+            <AlertDialogDescription>
+              Vous pouvez dès maintenant coller l'identifiant où vous le
+              souhaitez.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction>Continuer</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

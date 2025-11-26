@@ -34,23 +34,24 @@ const categories = [
   },
 ];
 
-export function CategoryCombobox() {
+type CategoryComboboxProps = {
+  value?: string;
+  onChange?: (value: string) => void;
+};
+
+export function CategoryCombobox({ value = "", onChange }: CategoryComboboxProps) {
   const [open, setOpen] = React.useState(false);
-  const [value, setValue] = React.useState("");
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
-          // size="ms"
           variant="outline"
           role="combobox"
           aria-expanded={open}
           className="w-[200px] justify-between"
         >
-          {value
-            ? categories.find((cat) => cat.value === value)?.label
-            : "Catégorie"}
+          {value ? categories.find((cat) => cat.value === value)?.label : "Catégorie"}
           <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -66,16 +67,12 @@ export function CategoryCombobox() {
                   key={cat.value}
                   value={cat.value}
                   onSelect={(currentValue) => {
-                    setValue(currentValue === value ? "" : currentValue);
+                    const newVal = currentValue === value ? "" : currentValue;
+                    onChange?.(newVal);
                     setOpen(false);
                   }}
                 >
-                  <CheckIcon
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      value === cat.value ? "opacity-100" : "opacity-0"
-                    )}
-                  />
+                  <CheckIcon className={cn("mr-2 h-4 w-4", value === cat.value ? "opacity-100" : "opacity-0")} />
                   {cat.label}
                 </CommandItem>
               ))}

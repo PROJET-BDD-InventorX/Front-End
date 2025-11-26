@@ -2,6 +2,8 @@ import { SectionCards } from "@/components/section-cards";
 import { SiteHeader } from "@/components/site-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
+import moment from "moment";
+
 export default function Page() {
   return (
     <>
@@ -14,7 +16,7 @@ export default function Page() {
                 Bienvenue sur la plateforme de location de matériel
                 universitaire
               </h1>
-              <p className="text-muted-foreground max-w-2xl">
+              <p className="text-muted-foreground">
                 Cette plateforme permet aux étudiants de l’université de faire
                 des demandes de location de matériel pour leurs différents
                 projets. Vous pouvez parcourir le menu{" "}
@@ -33,7 +35,7 @@ export default function Page() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-muted-foreground max-w-2xl">
+                  <p className="text-muted-foreground">
                     Cette plateforme permet aux étudiants de l’université de
                     faire des demandes de location de matériel pour leurs
                     différents projets. Vous pouvez parcourir le menu{" "}

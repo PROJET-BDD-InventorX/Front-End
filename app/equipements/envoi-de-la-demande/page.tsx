@@ -31,7 +31,20 @@ export default function Page() {
         <div className="flex flex-1 flex-col">
           <div className="@container/main flex flex-1 flex-col gap-2">
             <div className="dashboard-x-padding flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-              <Spinner />
+              <Spinner className="self-center" />
+              <SectionCards>
+                <Card className="@container/card">
+                  <CardHeader>
+                    <CardTitle>Page d'Envoi de la Demande</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-muted-foreground">
+                      Vous verrez ici le récapitulatif de votre demande avant
+                      envoi.
+                    </p>
+                  </CardContent>
+                </Card>
+              </SectionCards>
             </div>
           </div>
         </div>
@@ -71,7 +84,7 @@ export default function Page() {
                   <CardTitle>Projet</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-muted-foreground max-w-2xl">
+                  <p className="text-muted-foreground">
                     {projectData?.name} pour le cours de XXXXXXX
                   </p>
                 </CardContent>
@@ -81,13 +94,13 @@ export default function Page() {
                   <CardTitle>Échéance</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-muted-foreground max-w-2xl">
+                  <p className="text-muted-foreground">
                     À rendre pour le xx/xx/xx au plus tard
                   </p>
                 </CardContent>
               </Card>
             </SectionCards>
-            {/* <p>ENVOI DE LA DEMANDE</p> */}
+
             <div>
               <CardTitle className="mb-2">
                 {selectedProducts.length ?? 0} produits sélectionnés

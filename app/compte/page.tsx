@@ -28,7 +28,19 @@ export default function Page() {
         <div className="flex flex-1 flex-col">
           <div className="@container/main flex flex-1 flex-col gap-2">
             <div className="dashboard-x-padding flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-              <Spinner />
+              <Spinner className="self-center" />
+              <SectionCards>
+                <Card className="@container/card">
+                  <CardHeader>
+                    <CardTitle>Page d'Informations du Compte</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-muted-foreground">
+                      Vous verrez ici les informations de votre compte.
+                    </p>
+                  </CardContent>
+                </Card>
+              </SectionCards>
             </div>
           </div>
         </div>

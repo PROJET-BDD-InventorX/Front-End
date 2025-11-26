@@ -1,4 +1,4 @@
-import { ProductItem, Project, UserPublicData } from "./types";
+import { ProductItem, Project, UserPublicData, Loan } from "./types";
 
 export const pathnames = [
   {
@@ -90,7 +90,21 @@ export const products: ProductItem[] = [
     category: "Microcontroleur",
     description: "Carte de développement standard pour projets IoT",
     quantity: 2,
+    available: 2,
     image: null,
+    damaged: 0,
+    borrowed: 0,
+    id: 1,
+  },
+  {
+    name: "Alimentation 5V 3A USB-C",
+    category: "Accessoire",
+    description: "Alim officielle Raspberry Pi 4",
+    quantity: 2,
+    available: 2,
+    image: null,
+    damaged: 0,
+    borrowed: 0,
     id: 1,
   },
   {
@@ -98,7 +112,10 @@ export const products: ProductItem[] = [
     category: "Microcontroleur",
     description: "Version avec plus d’entrées/sorties",
     quantity: 3,
+    available: 3,
     image: null,
+    damaged: 0,
+    borrowed: 0,
     id: 2,
   },
   {
@@ -106,7 +123,10 @@ export const products: ProductItem[] = [
     category: "Microcontroleur",
     description: "Version avec plus d’entrées/sorties",
     quantity: 3,
+    available: 3,
     image: null,
+    damaged: 0,
+    borrowed: 0,
     id: 3,
   },
   {
@@ -114,7 +134,10 @@ export const products: ProductItem[] = [
     category: "Microcontroleur",
     description: "Version avec plus d’entrées/sorties",
     quantity: 3,
+    available: 3,
     image: null,
+    damaged: 0,
+    borrowed: 0,
     id: 4,
   },
   {
@@ -122,7 +145,10 @@ export const products: ProductItem[] = [
     category: "Microcontroleur",
     description: "Version avec plus d’entrées/sorties",
     quantity: 3,
+    available: 3,
     image: null,
+    damaged: 0,
+    borrowed: 0,
     id: 5,
   },
   {
@@ -130,7 +156,10 @@ export const products: ProductItem[] = [
     category: "Microcontroleur",
     description: "Version avec plus d’entrées/sorties",
     quantity: 3,
+    available: 3,
     image: null,
+    damaged: 0,
+    borrowed: 0,
     id: 6,
   },
   {
@@ -138,7 +167,10 @@ export const products: ProductItem[] = [
     category: "Microcontroleur",
     description: "Version avec plus d’entrées/sorties",
     quantity: 3,
+    available: 3,
     image: null,
+    damaged: 0,
+    borrowed: 0,
     id: 7,
   },
   {
@@ -146,7 +178,10 @@ export const products: ProductItem[] = [
     category: "Microcontroleur",
     description: "Version avec plus d’entrées/sorties",
     quantity: 3,
+    available: 3,
     image: null,
+    damaged: 0,
+    borrowed: 0,
     id: 8,
   },
   {
@@ -154,7 +189,10 @@ export const products: ProductItem[] = [
     category: "Microcontroleur",
     description: "Version avec plus d’entrées/sorties",
     quantity: 3,
+    available: 3,
     image: null,
+    damaged: 0,
+    borrowed: 0,
     id: 9,
   },
   {
@@ -162,7 +200,10 @@ export const products: ProductItem[] = [
     category: "Microcontroleur",
     description: "Version avec plus d’entrées/sorties",
     quantity: 3,
+    available: 3,
     image: null,
+    damaged: 0,
+    borrowed: 0,
     id: 10,
   },
   {
@@ -170,7 +211,10 @@ export const products: ProductItem[] = [
     category: "Microcontroleur",
     description: "Version avec plus d’entrées/sorties",
     quantity: 3,
+    available: 3,
     image: null,
+    damaged: 0,
+    borrowed: 0,
     id: 11,
   },
   {
@@ -178,7 +222,35 @@ export const products: ProductItem[] = [
     category: "Microcontroleur",
     description: "Version avec plus d’entrées/sorties",
     quantity: 3,
+    available: 3,
     image: null,
+    damaged: 0,
+    borrowed: 0,
     id: 112,
+  },
+];
+
+export const loans: Loan[] = [
+  {
+    productsLength: 12,
+    projectManagerID: 1,
+    userID: 1,
+    sendingDate: new Date("2025-01-15"),
+    returnDate: new Date("2025-01-22"),
+    id: 1,
+    project: "Projet BDD",
+    course: "Cours 1",
+    status: "En attente",
+  },
+  {
+    productsLength: 8,
+    projectManagerID: 2,
+    userID: 1,
+    sendingDate: new Date("2025-01-15"),
+    returnDate: new Date("2025-01-22"),
+    id: 1,
+    project: "Projet BDD",
+    course: "Cours 1",
+    status: "En attente",
   },
 ];
