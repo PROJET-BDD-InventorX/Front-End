@@ -22,6 +22,8 @@ export function LoginForm({
     password: "",
   });
 
+  // const [data, setData] = useState([]);
+
   const [showPassword, setShowPassword] = useState<boolean>(false);
 
   const login = async (e: React.FormEvent) => {
@@ -58,6 +60,18 @@ export function LoginForm({
   const toggleShowPassword = () => {
     setShowPassword((prev) => !prev);
   };
+
+  // const handleTest = async () => {
+  //   const projectsRes = await fetch("http://100.117.205.35:8000/projects/", {
+  //     method: "GET",
+  //   });
+
+  //   const data = await projectsRes.json();
+  //   // console.log(data);
+  //   // alert(data[0]?.titre || "No data");
+
+  //   setData(data);
+  // };
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
@@ -109,8 +123,21 @@ export function LoginForm({
               </Field>
             </FieldGroup>
           </form>
+          {/* <Button onClick={handleTest}>TEST DJANGO CONNECTION</Button> */}
         </CardContent>
       </Card>
+
+      {/* {data.length > 0 && (
+        <Card>
+          <ul>
+            {data.map((item: any) => (
+              <li key={item.id}>
+                {item.id} - {item.titre} : {item.description}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )} */}
       {/* <FieldDescription className="px-6 text-center">
         By clicking continue, you agree to our <a href="#">Terms of Service</a>{" "}
         and <a href="#">Privacy Policy</a>.

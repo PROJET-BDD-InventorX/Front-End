@@ -6,22 +6,30 @@ import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { IconColorPicker, IconSend, IconX } from "@tabler/icons-react";
 import { useContext, useState } from "react";
-import { CurrentProjectIDContext, SelectedProductsContext } from "../providers";
+import {
+  CurrentProjectIDContext,
+  SelectedProductsContext,
+  UserPublicDataContext,
+} from "../providers";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import Link from "next/link";
 import { SectionCards } from "@/components/section-cards";
 
 export default function Page() {
   const [selectionMode, setSelectionMode] = useState<boolean>(false);
 
+  const userPublicDataContext = useContext(UserPublicDataContext);
   const currentProjectIDContext = useContext(CurrentProjectIDContext);
   const selectedProductsContext = useContext(SelectedProductsContext);
 
-  if (!currentProjectIDContext || !selectedProductsContext)
+  if (
+    !currentProjectIDContext ||
+    !selectedProductsContext ||
+    !userPublicDataContext
+  )
     return (
       <>
         <SiteHeader />
@@ -35,8 +43,11 @@ export default function Page() {
       </>
     );
 
+  const { userPublicData } = userPublicDataContext;
   const { currentProjectID, setCurrentProjectID } = currentProjectIDContext;
   const { selectedProducts, setSelectedProducts } = selectedProductsContext;
+
+  const { status } = userPublicData ?? {};
 
   const toggleSelectionMode = () => {
     if (selectionMode) {
@@ -51,7 +62,7 @@ export default function Page() {
       <div className="flex flex-1 flex-col">
         <div className="@container/main flex flex-1 flex-col gap-2">
           <div className="dashboard-x-padding flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-            {currentProjectID ? (
+            {status === "manager" || currentProjectID ? (
               <>
                 {/* Header with search bar and category selector  */}
                 <div className="flex gap-5 w-full">
@@ -99,60 +110,61 @@ export default function Page() {
       </div>
 
       {/* Action Buttons in foreground */}
-      {currentProjectID && (
-        <>
-          <div className="flex items-center justify-center w-full">
-            <div className="flex gap-5 bottom-15 fixed items-center">
-              {selectionMode ? (
-                <>
-                  {/* <Badge variant={"default"} className="">
+      {status === "manager" ||
+        (currentProjectID && (
+          <>
+            <div className="flex items-center justify-center w-full">
+              <div className="flex gap-5 bottom-15 fixed items-center">
+                {selectionMode ? (
+                  <>
+                    {/* <Badge variant={"default"} className="">
                     {selectedItems.length} éléments sélectionnés
                   </Badge> */}
-                  <Button variant={"noAction"} size={"sm"}>
-                    {selectedProducts ? selectedProducts.length : 0} éléments
-                    sélectionnés
-                  </Button>
-                  <Button
-                    onClick={toggleSelectionMode}
-                    variant="outline"
-                    className="text-md"
-                  >
-                    <IconX className="size-5" />
-                    Annuler
-                  </Button>
-                  {selectedProducts && selectedProducts.length > 0 && (
-                    <Button asChild variant="outline" className="text-md">
-                      <a
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        href={"/equipements/envoi-de-la-demande"}
-                        onClick={() => {
-                          setSelectionMode(false);
-                        }}
-                      >
-                        <IconSend className="size-5" />
-                        Demander
-                      </a>
+                    <Button variant={"noAction"} size={"sm"}>
+                      {selectedProducts ? selectedProducts.length : 0} éléments
+                      sélectionnés
                     </Button>
-                  )}
-                </>
-              ) : (
-                <>
-                  <Button
-                    onClick={toggleSelectionMode}
-                    variant="default"
-                    className="text-md"
-                    // size="lg"
-                  >
-                    <IconColorPicker className="size-5" />
-                    Sélectionner
-                  </Button>
-                </>
-              )}
+                    <Button
+                      onClick={toggleSelectionMode}
+                      variant="outline"
+                      className="text-md"
+                    >
+                      <IconX className="size-5" />
+                      Annuler
+                    </Button>
+                    {selectedProducts && selectedProducts.length > 0 && (
+                      <Button asChild variant="outline" className="text-md">
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href={"/equipements/envoi-de-la-demande"}
+                          onClick={() => {
+                            setSelectionMode(false);
+                          }}
+                        >
+                          <IconSend className="size-5" />
+                          Demander
+                        </a>
+                      </Button>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      onClick={toggleSelectionMode}
+                      variant="default"
+                      className="text-md"
+                      // size="lg"
+                    >
+                      <IconColorPicker className="size-5" />
+                      Sélectionner
+                    </Button>
+                  </>
+                )}
+              </div>
             </div>
-          </div>
-        </>
-      )}
+          </>
+        ))}
     </>
   );
 }

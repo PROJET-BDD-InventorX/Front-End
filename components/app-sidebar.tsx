@@ -1,7 +1,6 @@
 "use client";
 
-import * as React from "react";
-import { IconBuildingWarehouse, IconShoppingCart } from "@tabler/icons-react";
+import React, { useContext } from "react";
 
 import { NavMain } from "@/components/nav-main";
 import { NavUser } from "@/components/nav-user";
@@ -21,8 +20,13 @@ import { Separator } from "@/components/ui/separator";
 import { ProjectCombobox } from "./project-combobox";
 import LogoLine from "./logo-line";
 import Link from "next/link";
+import { UserPublicDataContext } from "@/app/providers";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const userPublicDataContext = useContext(UserPublicDataContext);
+  const { userPublicData } = userPublicDataContext || {};
+  const { status } = userPublicData || {};
+
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -42,13 +46,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <Separator className="mb-4" />
-            <ProjectCombobox />
-            <Separator className="mt-4" />
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {status === "student" && (
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <Separator className="mb-4" />
+              <ProjectCombobox />
+              <Separator className="mt-4" />
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
         <NavMain />
       </SidebarContent>
 

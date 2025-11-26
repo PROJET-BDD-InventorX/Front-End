@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useContext, useEffect } from "react";
+import { useContext } from "react";
 import { CheckIcon, ChevronsUpDownIcon } from "lucide-react";
 
 import { cn, generateProjectValue } from "@/lib/utils";
@@ -77,7 +77,7 @@ export function ProjectCombobox() {
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-[200px] justify-between"
+          className="w-full justify-between"
         >
           {currentProjectID
             ? projects.find((project) => project.id === currentProjectID)?.name
@@ -86,7 +86,7 @@ export function ProjectCombobox() {
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent className="w-[200px] p-0">
+      <PopoverContent className="w-full p-0">
         <Command>
           <CommandInput placeholder="Chercher un projet" />
           <CommandList>

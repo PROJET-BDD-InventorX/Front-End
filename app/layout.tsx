@@ -4,7 +4,6 @@ import "./globals.css";
 
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import LoginGateWrapper from "@/components/login/LoginGateWrapper";
 import Providers from "./providers";
 import { getUserFromCookie } from "@/components/login/actions";
 import { LoginGate } from "@/components/login/LoginGate";

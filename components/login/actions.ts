@@ -2,7 +2,6 @@
 
 import { cookies } from "next/headers";
 import jwt, { JwtPayload } from "jsonwebtoken";
-import { UserPublicData } from "@/lib/types";
 import { userData } from "@/lib/data";
 
 export async function getUserFromCookie() {
