@@ -93,9 +93,6 @@ export function DataTable() {
                   <Badge variant="secondary">{category}</Badge>
                 </TableCell> */}
                 <TableCell className="text-right">
-                  {/* <Button variant="ghost" aria-label="Open menu" size="icon-sm">
-                    <MoreVerticalIcon />
-                  </Button> */}
                   <DropdownMenu modal={false}>
                     <DropdownMenuTrigger asChild>
                       <Button
