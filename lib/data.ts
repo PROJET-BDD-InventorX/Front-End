@@ -22,6 +22,7 @@ export const pathnames = [
     path: "/equipements/envoi-de-la-demande",
   },
   { title: "Compte", path: "/compte" },
+  { title: "Responsables", path: "/responsables" },
 ];
 
 export const defaultPages = [
@@ -79,18 +80,67 @@ export const userData: UserPublicData = {
   id: 240111,
   firstname: "Mathias",
   lastname: "Bartolas",
-  //   status: "student",
+  // status: "student",
   status: "manager",
   projects: projects.length,
 };
+
+// Liste de plusieurs utilisateurs ayant le rôle `manager` pour tests/démonstration
+export const managers: UserPublicData[] = [
+  {
+    email: "marie.leblanc@inventorx.com",
+    id: 240201,
+    firstname: "Marie",
+    lastname: "Leblanc",
+    status: "manager",
+    validatedLoans: 5,
+    refusedLoans: 1,
+  },
+  {
+    email: "paul.durand@inventorx.com",
+    id: 240202,
+    firstname: "Paul",
+    lastname: "Durand",
+    status: "manager",
+    validatedLoans: 3,
+    refusedLoans: 0,
+  },
+  {
+    email: "sophie.martin@inventorx.com",
+    id: 240203,
+    firstname: "Sophie",
+    lastname: "Martin",
+    status: "manager",
+    validatedLoans: 8,
+    refusedLoans: 2,
+  },
+  {
+    email: "alexandre.bernard@inventorx.com",
+    id: 240204,
+    firstname: "Alexandre",
+    lastname: "Bernard",
+    status: "manager",
+    validatedLoans: 0,
+    refusedLoans: 0,
+  },
+  {
+    email: "laura.robert@inventorx.com",
+    id: 240205,
+    firstname: "Laura",
+    lastname: "Robert",
+    status: "manager",
+    validatedLoans: 1,
+    refusedLoans: 1,
+  },
+];
 
 export const products: ProductItem[] = [
   {
     name: "Arduino Uno",
     category: "Microcontroleur",
     description: "Carte de développement standard pour projets IoT",
-    quantity: 2,
-    available: 2,
+    quantity: 1,
+    available: 1,
     image: null,
     damaged: 0,
     borrowed: 0,
@@ -105,7 +155,7 @@ export const products: ProductItem[] = [
     image: null,
     damaged: 0,
     borrowed: 0,
-    id: 1,
+    id: 13,
   },
   {
     name: "Arduino Mega 2560",
@@ -226,7 +276,7 @@ export const products: ProductItem[] = [
     image: null,
     damaged: 0,
     borrowed: 0,
-    id: 112,
+    id: 12,
   },
 ];
 

@@ -53,6 +53,10 @@ export default function Providers({
     user ?? null
   );
 
+  useEffect(() => {
+    console.log("UserPublicData updated:", userPublicData);
+  }, [userPublicData]);
+
   // const [currentProjectID, setCurrentProjectID] =
   //   useState<CurrentProjectID | null>(null);
   const [currentProjectID, setCurrentProjectID] =

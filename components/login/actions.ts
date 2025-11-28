@@ -61,5 +61,3 @@ export async function getUserFromCookie() {
     return null;
   }
 }
-
-// eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGludmVudG9yeC5jb20iLCJzdWJfaWQiOjI0MDMzMywicm9sZSI6InN0dWRlbnQiLCJpYXQiOjE3NjA5OTMwNDQsImV4cCI6MTc2MDk5NjY0NCwiaXNzIjoiaW52ZW50b3J4LmNvbSJ9.D0if1NhTkRrx28IDKba9q-JRsFtOJp_UyCJacZ5s0Os

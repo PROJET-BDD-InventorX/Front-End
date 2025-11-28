@@ -27,13 +27,15 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export function DataTable() {
-  const [data, setData] = useState<Loan[]>([]);
-
   const userPublicDataContext = useContext(UserPublicDataContext);
 
   if (!userPublicDataContext) return null;
 
   const { userPublicData } = userPublicDataContext;
+
+  const { status } = userPublicData ?? {};
+
+  const [data, setData] = useState<Loan[]>([]);
 
   useEffect(() => {
     // GET DATA OF LOANS BY GIVING ALL THE IDS
@@ -66,7 +68,7 @@ export function DataTable() {
             const {
               project,
               course,
-              status,
+              status: loanStatus,
               sendingDate,
               returnDate,
               id,
@@ -78,20 +80,11 @@ export function DataTable() {
                 <TableCell className="font-medium">{project}</TableCell>
                 <TableCell className="font-medium">{course}</TableCell>
                 <TableCell>
-                  <Badge variant="secondary">{status}</Badge>
+                  <Badge variant="secondary">{loanStatus}</Badge>
                 </TableCell>
                 <TableCell>{moment(sendingDate).format("L")}</TableCell>
                 <TableCell>{moment(returnDate).format("L")}</TableCell>
                 <TableCell className="font-medium">{productsLength}</TableCell>
-                {/* <TableCell className="@sm/main:max-w-[200px] @xl/main:max-w-[250px]">
-                  <p className="font-semibold text-[1rem]">{name}</p>
-                  <p className="text-muted-foreground truncate">
-                    {description}
-                  </p>
-                </TableCell>
-                <TableCell>
-                  <Badge variant="secondary">{category}</Badge>
-                </TableCell> */}
                 <TableCell className="text-right">
                   <DropdownMenu modal={false}>
                     <DropdownMenuTrigger asChild>
@@ -110,24 +103,29 @@ export function DataTable() {
                       <DropdownMenuLabel className="leading-4.5!">
                         Actions sur l'Emprunt
                       </DropdownMenuLabel>
-                      <DropdownMenuGroup>
-                        <DropdownMenuItem onSelect={() => null}>
-                          Copier l'Identifiant de l'Emprunt
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => null}>
-                          Copier l'Identifiant du Chef de Projet
-                        </DropdownMenuItem>
-                      </DropdownMenuGroup>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuGroup>
-                        <DropdownMenuItem onSelect={() => null}>
-                          Envoyer un Mail au Demandeur
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => null}>
-                          Envoyer un Mail au Chef de Projet
-                        </DropdownMenuItem>
-                      </DropdownMenuGroup>
-                      <DropdownMenuSeparator />
+                      {status == "manager" && (
+                        <>
+                          <DropdownMenuGroup>
+                            <DropdownMenuItem onSelect={() => null}>
+                              Copier l'Identifiant de l'Emprunt
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => null}>
+                              Copier l'Identifiant du Chef de Projet
+                            </DropdownMenuItem>
+                          </DropdownMenuGroup>
+                          <DropdownMenuSeparator />
+
+                          <DropdownMenuGroup>
+                            <DropdownMenuItem onSelect={() => null}>
+                              Envoyer un Mail au Demandeur
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => null}>
+                              Envoyer un Mail au Chef de Projet
+                            </DropdownMenuItem>
+                          </DropdownMenuGroup>
+                          <DropdownMenuSeparator />
+                        </>
+                      )}
                       <DropdownMenuGroup>
                         <DropdownMenuItem onSelect={() => null}>
                           Voir les Produits Associés

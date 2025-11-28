@@ -2,14 +2,10 @@
 
 import {
   IconBuildingWarehouse,
-  IconCirclePlusFilled,
-  IconMail,
   IconSend,
   IconShoppingCart,
-  type Icon,
+  IconUserCog,
 } from "@tabler/icons-react";
-
-import IconWrap from "./IconWrap";
 
 import {
   SidebarGroup,
@@ -26,11 +22,13 @@ import { Spinner } from "./ui/spinner";
 import getMenuPages from "@/lib/getMenuPages";
 import { defaultPages } from "@/lib/data";
 import { NavPage } from "@/lib/types";
+import { Separator } from "./ui/separator";
 
 const icons = {
   IconShoppingCart,
   IconBuildingWarehouse,
   IconSend,
+  IconUserCog,
 };
 
 export function NavMain() {
@@ -38,7 +36,8 @@ export function NavMain() {
 
   const context = useContext(UserPublicDataContext);
 
-  const [navPages, setNavPages] = useState<NavPage[]>([]);
+  const [navPages1, setNavPages1] = useState<NavPage[]>([]);
+  const [navPages2, setNavPages2] = useState<NavPage[]>([]);
 
   if (!context) {
     return (
@@ -57,11 +56,17 @@ export function NavMain() {
   const handleNavPages = async () => {
     if (userPublicData?.status !== "student") {
       // If local status is different than students, get the pages from server action (to be sure of the user status)
-      const pages = await getMenuPages();
-      console.log("pages : ", pages);
-      setNavPages(pages);
+      const pages: NavPage[] = await getMenuPages();
+
+      // group 1:
+      const navPages1 = pages.filter((page) => page.group === 1);
+      setNavPages1(navPages1);
+
+      // group 2:
+      const navPages2 = pages.filter((page) => page.group === 2);
+      setNavPages2(navPages2);
     } else {
-      setNavPages(defaultPages);
+      setNavPages1(defaultPages);
     }
   };
 
@@ -69,7 +74,7 @@ export function NavMain() {
     <SidebarGroup>
       <SidebarGroupContent className="flex flex-col gap-2">
         <SidebarMenu>
-          {navPages.map((item) => (
+          {navPages1.map((item) => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton
                 asChild
@@ -78,18 +83,31 @@ export function NavMain() {
                 size="custom"
               >
                 <Link className="font-medium" href={item.url}>
-                  {/* {item.icon && 
-                  <item.icon className="size-5" />
-                  
-                  } */}
                   {item.icon &&
                     (() => {
                       const Icon = icons[item.icon as keyof typeof icons];
                       return Icon ? <Icon className="size-5" /> : null;
                     })()}
-                  {/* {item.icon && (
-                    <IconWrap icon={item.icon} size={50} stroke={5} />
-                  )} */}
+                  <span>{item.title}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+          <Separator className="my-3" />
+          {navPages2.map((item) => (
+            <SidebarMenuItem key={item.title}>
+              <SidebarMenuButton
+                asChild
+                tooltip={item.title}
+                isActive={pathname == item.url}
+                size="custom"
+              >
+                <Link className="font-medium" href={item.url}>
+                  {item.icon &&
+                    (() => {
+                      const Icon = icons[item.icon as keyof typeof icons];
+                      return Icon ? <Icon className="size-5" /> : null;
+                    })()}
                   <span>{item.title}</span>
                 </Link>
               </SidebarMenuButton>

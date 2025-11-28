@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 
 import { NavMain } from "@/components/nav-main";
 import { NavUser } from "@/components/nav-user";
@@ -27,6 +27,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { userPublicData } = userPublicDataContext || {};
   const { status } = userPublicData || {};
 
+  useEffect(() => {
+    console.log("userPublicData : ", userPublicData);
+  });
+
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -46,7 +50,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
 
       <SidebarContent>
-        {status === "student" && (
+        {status == "student" && (
           <SidebarGroup>
             <SidebarGroupContent>
               <Separator className="mb-4" />

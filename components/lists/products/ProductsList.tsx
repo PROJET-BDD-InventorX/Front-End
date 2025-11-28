@@ -29,7 +29,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { products } from "@/lib/data";
@@ -144,6 +143,8 @@ export default function ProductsList({
             }
           };
 
+          const availableQuantity = quantity - (damaged ?? 0) - (borrowed ?? 0);
+
           return (
             <Item
               key={index}
@@ -178,20 +179,26 @@ export default function ProductsList({
                   <li className="mb-1.5">
                     <Separator />
                   </li>
-                  {status === "manager" ? (
+                  {status == "manager" ? (
                     <>
                       <li className="">
-                        <span className="font-medium">Disponibles :</span>{" "}
+                        <span className="font-medium">
+                          Disponible{availableQuantity == 1 ? "" : "s"} :
+                        </span>{" "}
                         <span className="text-green-500">
-                          {quantity - damaged - borrowed}
+                          {availableQuantity}
                         </span>
                       </li>
                       <li className="">
-                        <span className="font-medium">Empruntés :</span>{" "}
+                        <span className="font-medium">
+                          Emprunté{(borrowed ?? 0) == 1 ? "" : "s"} :
+                        </span>{" "}
                         <span className="text-orange-400">{borrowed}</span>
                       </li>
                       <li className="">
-                        <span className="font-medium">Endommagés :</span>{" "}
+                        <span className="font-medium">
+                          Endommagé{(damaged ?? 0) == 1 ? "" : "s"} :
+                        </span>{" "}
                         <span className="text-red-500">{damaged}</span>
                       </li>
                       <li className="my-1.5">
@@ -203,7 +210,9 @@ export default function ProductsList({
                     </>
                   ) : (
                     <li className="">
-                      <span className="font-medium">Disponibles :</span>{" "}
+                      <span className="font-medium">
+                        Disponible{(available ?? 0) == 1 ? "" : "s"} :
+                      </span>{" "}
                       <span className="text-green-500">{available}</span>
                     </li>
                   )}
@@ -222,7 +231,7 @@ export default function ProductsList({
                 </div>
               )}
 
-              {status === "manager" && (
+              {status == "manager" && (
                 <div className="absolute top-2 right-2 cursor-pointer">
                   <DropdownMenu modal={false}>
                     <DropdownMenuTrigger asChild>

@@ -35,26 +35,26 @@ export default async function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {/* <LoginGateWrapper> */}
-        <LoginGate user={user}>
-          <SidebarProvider
-            style={
-              {
-                "--sidebar-width": "calc(var(--spacing) * 72)",
-                "--header-height": "calc(var(--spacing) * 12)",
-              } as React.CSSProperties
-            }
-          >
-            <Providers user={user}>
+        <Providers user={user}>
+          <LoginGate user={user}>
+            <SidebarProvider
+              style={
+                {
+                  "--sidebar-width": "calc(var(--spacing) * 72)",
+                  "--header-height": "calc(var(--spacing) * 12)",
+                } as React.CSSProperties
+              }
+            >
+              {/* <Providers user={user}> */}
               <AppSidebar variant="inset" />
               <SidebarInset>
                 {/* <SiteHeader /> */}
                 {children}
               </SidebarInset>
-            </Providers>
-          </SidebarProvider>
-        </LoginGate>
-        {/* </LoginGateWrapper> */}
+              {/* </Providers> */}
+            </SidebarProvider>
+          </LoginGate>
+        </Providers>
       </body>
     </html>
   );

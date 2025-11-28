@@ -9,20 +9,26 @@ import {
 } from "@/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { IconEye, IconEyeClosed } from "@tabler/icons-react";
+import { UserPublicDataContext } from "@/app/providers";
+import { Spinner } from "./ui/spinner";
 
 export function LoginForm({
   className,
   toggleAuth,
   ...props
 }: React.ComponentProps<"div"> & { toggleAuth: () => void }) {
+  const userPublicDataContext = useContext(UserPublicDataContext);
+
+  if (!userPublicDataContext) return <Spinner className="self-center" />;
+
+  const { setUserPublicData } = userPublicDataContext;
+
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
-
-  // const [data, setData] = useState([]);
 
   const [showPassword, setShowPassword] = useState<boolean>(false);
 
@@ -42,6 +48,9 @@ export function LoginForm({
 
       if (loginRes.ok) {
         // Ok
+        if (setUserPublicData) {
+          setUserPublicData(data.user);
+        }
         toggleAuth();
       } else {
         console.log(data);

@@ -3,10 +3,11 @@
 import { SiteHeader } from "@/components/site-header";
 import { Spinner } from "@/components/ui/spinner";
 import { useContext, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { notFound, useRouter } from "next/navigation";
 import {
   CurrentProjectIDContext,
   SelectedProductsContext,
+  UserPublicDataContext,
 } from "../../providers";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionCards } from "@/components/section-cards";
@@ -15,16 +16,30 @@ import { Project } from "@/lib/types";
 import { DataTable } from "./products-table";
 import { Button } from "@/components/ui/button";
 import { IconSend, IconX } from "@tabler/icons-react";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogDestructive,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function Page() {
-  const [projectData, setProjectData] = useState<Project | null>(null);
-
+  const userPublicDataContext = useContext(UserPublicDataContext);
   const currentProjectIDContext = useContext(CurrentProjectIDContext);
   const selectedProductsContext = useContext(SelectedProductsContext);
 
   const router = useRouter();
 
-  if (!selectedProductsContext || !currentProjectIDContext) {
+  if (
+    !selectedProductsContext ||
+    !currentProjectIDContext ||
+    !userPublicDataContext
+  ) {
     return (
       <>
         <SiteHeader />
@@ -52,8 +67,14 @@ export default function Page() {
     );
   }
 
+  const { userPublicData } = userPublicDataContext;
   const { currentProjectID, setCurrentProjectID } = currentProjectIDContext;
   const { selectedProducts, setSelectedProducts } = selectedProductsContext;
+
+  const { status } = userPublicData ?? {};
+
+  const [projectData, setProjectData] = useState<Project | null>(null);
+  const [showCancelAlert, setShowCancelAlert] = useState(false);
 
   useEffect(() => {
     const projectRes = projects.find(
@@ -65,12 +86,27 @@ export default function Page() {
     }
   }, []);
 
+  const handleShowCancelAlert = () => {
+    setShowCancelAlert(true);
+  };
+
   const handleCancel = () => {
     setSelectedProducts([]);
     // router.back();
 
     router.replace("/equipements"); // route de fallback si pas d'historique
   };
+
+  if (status == undefined)
+    return (
+      <>
+        <div className="h-screen w-screen flex">
+          <Spinner className="mx-auto my-auto size-8" />
+        </div>
+      </>
+    );
+
+  if (status !== "student") return notFound();
 
   return (
     <>
@@ -105,7 +141,7 @@ export default function Page() {
               <CardTitle className="mb-2">
                 {selectedProducts.length ?? 0} produits sélectionnés
               </CardTitle>
-              <DataTable />
+              {selectedProducts.length > 0 && <DataTable />}
             </div>
           </div>
         </div>
@@ -117,14 +153,17 @@ export default function Page() {
           <div className="flex items-center justify-center w-full">
             <div className="flex gap-5 bottom-15 fixed items-center">
               <Button
-                onClick={handleCancel}
+                onClick={handleShowCancelAlert}
                 variant="outline"
                 className="text-md"
               >
                 <IconX className="size-5" />
                 Annuler
               </Button>
-              <Button className="text-md">
+              <Button
+                disabled={selectedProducts.length <= 0}
+                className="text-md"
+              >
                 <IconSend className="size-5" />
                 Envoyer
               </Button>
@@ -132,6 +171,27 @@ export default function Page() {
           </div>
         </>
       )}
+
+      <AlertDialog open={showCancelAlert} onOpenChange={setShowCancelAlert}>
+        <AlertDialogTrigger className="cursor-pointer">
+          <IconX color="var(--color-destructive)" />
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Êtes-vous sûr ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Voulez-vous vraiment supprimer la demande ? Toutes les
+              modifications seront perdues.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogDestructive onClick={handleCancel}>
+              Supprimer
+            </AlertDialogDestructive>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

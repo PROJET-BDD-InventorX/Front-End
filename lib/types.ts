@@ -4,7 +4,11 @@ export type UserPublicData = {
   firstname: string;
   lastname: string;
   status: "student" | "manager";
-  projects: number | null;
+  projects?: number | null;
+  /** nombre de demandes d'emprunt validées */
+  validatedLoans?: number | null;
+  /** nombre de demandes d'emprunt refusées */
+  refusedLoans?: number | null;
 };
 
 export type NavPage = {
@@ -12,6 +16,7 @@ export type NavPage = {
   url: string;
   // icon: TablerIcon;
   icon: string;
+  group?: number;
 };
 
 export type ProductItem = {

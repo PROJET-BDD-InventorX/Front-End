@@ -20,8 +20,15 @@ import {
 } from "@/components/ui/alert-dialog";
 import { ProductItem } from "@/lib/types";
 import { IconPhoto, IconX } from "@tabler/icons-react";
+import { Dispatch, SetStateAction } from "react";
 
-export function DataTable({ data }: { data: ProductItem[] | null }) {
+export function DataTable({
+  data,
+  setActualLoanProducts,
+}: {
+  data: ProductItem[] | null;
+  setActualLoanProducts: Dispatch<SetStateAction<ProductItem[] | null>>;
+}) {
   return (
     <div className="overflow-hidden rounded-md border px-5">
       <Table>
@@ -29,6 +36,22 @@ export function DataTable({ data }: { data: ProductItem[] | null }) {
           {data &&
             data.map((product, index) => {
               const { name, description, category, id, quantity } = product;
+
+              const handleChangeItemQuantity = (quantity: number) => {
+                // setActualLoanProducts((prev) => )
+                setActualLoanProducts(
+                  (prev) =>
+                    prev?.map((_, i) =>
+                      _.id === id ? { ..._, quantity: quantity } : _
+                    ) ?? null
+                );
+              };
+
+              const handleRemoveItem = () => {
+                setActualLoanProducts(
+                  (prev) => prev?.filter((_, i) => _.id !== id) || null
+                );
+              };
 
               return (
                 <TableRow key={id}>
@@ -46,7 +69,6 @@ export function DataTable({ data }: { data: ProductItem[] | null }) {
                   <TableCell>
                     <Badge variant="secondary">{category}</Badge>
                   </TableCell>
-                  {/* <TableCell>Quantité : {quantity}</TableCell> */}
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <label
@@ -62,20 +84,11 @@ export function DataTable({ data }: { data: ProductItem[] | null }) {
                         className="w-16 border rounded px-2 py-1 text-center"
                         value={quantity ?? 1}
                         onChange={(e) =>
-                          handleChangeItemQuantityFromList(
-                            id,
-                            parseInt(e.target.value)
-                          )
+                          handleChangeItemQuantity(parseInt(e.target.value))
                         }
                       />
                     </div>
                   </TableCell>
-                  {/* <TableCell
-                  className="cursor-pointer"
-                  onClick={() => handleRemoveItemFromList(id)}
-                >
-                  <IconX color="var(--color-destructive)" />
-                </TableCell> */}
                   <TableCell>
                     <AlertDialog>
                       <AlertDialogTrigger className="cursor-pointer">
@@ -92,7 +105,7 @@ export function DataTable({ data }: { data: ProductItem[] | null }) {
                         <AlertDialogFooter>
                           <AlertDialogCancel>Annuler</AlertDialogCancel>
                           <AlertDialogDestructive
-                            onClick={() => handleRemoveItemFromList(id)}
+                            onClick={() => handleRemoveItem()}
                           >
                             Supprimer
                           </AlertDialogDestructive>

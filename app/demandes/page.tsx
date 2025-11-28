@@ -23,6 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { notFound } from "next/navigation";
 
 export default function Page() {
   const userPublicDataContext = useContext(UserPublicDataContext);
@@ -64,6 +65,9 @@ export default function Page() {
   const [actualLoanProducts, setActualLoanProducts] = useState<
     ProductItem[] | null
   >(null);
+  const [actualLoanReturnDate, setActualLoanReturnDate] = useState<string>(
+    new Date().toISOString().split("T")[0]
+  );
 
   useEffect(() => {
     setData(loans);
@@ -86,17 +90,49 @@ export default function Page() {
 
     setTimeout(() => {
       setActualLoanProducts(products);
+      setActualLoanReturnDate(
+        data[actualLoanIndex ?? 0]?.returnDate?.toISOString().split("T")[0] ||
+          new Date().toISOString().split("T")[0]
+      );
       setLoading(false);
     }, 500);
   }, [actualLoanIndex]);
 
   const handleGoForward = () => {
+    if (actualLoanIndex === data.length - 1) return;
     setActualLoanIndex((prev) => (prev ?? 0) + 1);
   };
 
   const handleGoBackward = () => {
+    if (actualLoanIndex === null || actualLoanIndex === 0) return;
     setActualLoanIndex((prev) => (prev ?? 0) - 1);
   };
+
+  const handleAfterValidateAndRefuse = () => {
+    setData((prev) => prev.filter((_, i) => i !== (actualLoanIndex ?? 0)));
+    if (actualLoanIndex === data.length - 1) {
+      setActualLoanIndex((prev) => (prev ? prev - 1 : 0));
+    }
+  };
+
+  const handleRefuse = () => {
+    handleAfterValidateAndRefuse();
+  };
+
+  const handleValidate = () => {
+    handleAfterValidateAndRefuse();
+  };
+
+  if (status == undefined)
+    return (
+      <>
+        <div className="h-screen w-screen flex">
+          <Spinner className="mx-auto my-auto size-8" />
+        </div>
+      </>
+    );
+
+  if (status !== "manager") return notFound();
 
   return (
     <>
@@ -109,118 +145,154 @@ export default function Page() {
               text="Traitez ici les différentes demandes des étudiants."
             />
 
-            {/* Card */}
-            <Card className="@container/card">
-              <CardHeader className="flex justify-between items-center">
-                <CardTitle>
-                  Demande {(actualLoanIndex ?? 0) + 1} sur {data.length}
-                </CardTitle>
-                <DropdownMenu modal={false}>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      aria-label="Open menu"
-                      size="icon-sm"
-                    >
-                      <MoreVerticalIcon />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    className="w-40 **:leading-4"
-                    align="end"
-                  >
-                    <DropdownMenuLabel className="leading-4.5!">
-                      Actions sur la Demande
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem onSelect={() => null}>
-                        Envoyer un Mail au Demandeur
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => null}>
-                        Envoyer un Mail au Chef de Projet
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem onSelect={() => null}>
-                        Exporter au Format .csv
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </CardHeader>
-              <CardContent>
-                <ul>
-                  <li>
-                    <span className="text-lg font-medium">Statut :</span>{" "}
-                    {data[actualLoanIndex ?? 0]?.status}
-                  </li>
-                  <li>
-                    <span className="text-lg font-medium">Projet :</span>{" "}
-                    {data[actualLoanIndex ?? 0]?.project}
-                  </li>
-                  <li>
-                    <span className="text-lg font-medium">
-                      Étudiant à l'origine de la demande :
-                    </span>{" "}
-                    {data[actualLoanIndex ?? 0]?.userID}
-                  </li>
-                  <li>
-                    <span className="text-lg font-medium">
-                      Étudiant chef du groupe :
-                    </span>{" "}
-                    {data[actualLoanIndex ?? 0]?.projectManagerID}
-                  </li>
-                  <li>
-                    <span className="text-lg font-medium">
-                      Date de demande :
-                    </span>{" "}
-                    {moment(data[actualLoanIndex ?? 0]?.sendingDate).format(
-                      "L"
+            {data.length === 0 ? (
+              <p className="font-medium">Aucune demande en attente</p>
+            ) : (
+              <>
+                {/* Card */}
+                <Card className="@container/card">
+                  <CardHeader className="flex justify-between items-center">
+                    <CardTitle>
+                      Demande {(actualLoanIndex ?? 0) + 1} sur {data.length}
+                    </CardTitle>
+                    <DropdownMenu modal={false}>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          aria-label="Open menu"
+                          size="icon-sm"
+                        >
+                          <MoreVerticalIcon />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        className="w-40 **:leading-4"
+                        align="end"
+                      >
+                        <DropdownMenuLabel className="leading-4.5!">
+                          Actions sur la Demande
+                        </DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                          <DropdownMenuItem onSelect={() => null}>
+                            Envoyer un Mail au Demandeur
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => null}>
+                            Envoyer un Mail au Chef de Projet
+                          </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuGroup>
+                          <DropdownMenuItem onSelect={() => null}>
+                            Exporter au Format .csv
+                          </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </CardHeader>
+                  <CardContent>
+                    <ul>
+                      <li>
+                        <span className="text-lg font-medium">Statut :</span>{" "}
+                        {data[actualLoanIndex ?? 0]?.status}
+                      </li>
+                      <li>
+                        <span className="text-lg font-medium">Projet :</span>{" "}
+                        {data[actualLoanIndex ?? 0]?.project}
+                      </li>
+                      <li>
+                        <span className="text-lg font-medium">
+                          Étudiant à l'origine de la demande :
+                        </span>{" "}
+                        {data[actualLoanIndex ?? 0]?.userID}
+                      </li>
+                      <li>
+                        <span className="text-lg font-medium">
+                          Étudiant chef du groupe :
+                        </span>{" "}
+                        {data[actualLoanIndex ?? 0]?.projectManagerID}
+                      </li>
+                      <li>
+                        <span className="text-lg font-medium">
+                          Date de demande :
+                        </span>{" "}
+                        {moment(data[actualLoanIndex ?? 0]?.sendingDate).format(
+                          "L"
+                        )}
+                      </li>
+                      <li>
+                        <span className="text-lg font-medium">Échéance :</span>
+                        {(() => {
+                          return (
+                            <input
+                              type="date"
+                              value={actualLoanReturnDate}
+                              onChange={(e) => {
+                                const v = e.target.value;
+                                setActualLoanReturnDate(v);
+                              }}
+                              className="border px-1.5 py-0.5 rounded ml-2 mt-1"
+                              aria-label="Échéance"
+                            />
+                          );
+                        })()}
+                      </li>
+                    </ul>
+
+                    <Separator className="my-5" />
+
+                    {actualLoanProducts && (
+                      <p className="font-medium text-lg mb-2">
+                        {actualLoanProducts.length} élément
+                        {actualLoanProducts.length == 1 ? "" : "s"}
+                      </p>
                     )}
-                  </li>
-                  <li>
-                    <span className="text-lg font-medium">Échéance :</span>{" "}
-                    {moment(data[actualLoanIndex ?? 0]?.returnDate).format("L")}
-                  </li>
-                </ul>
 
-                <Separator className="my-5" />
+                    {loading ? (
+                      <Spinner className="mx-auto" />
+                    ) : (
+                      actualLoanProducts &&
+                      actualLoanProducts?.length > 0 && (
+                        <DataTable
+                          setActualLoanProducts={setActualLoanProducts}
+                          data={actualLoanProducts}
+                        />
+                      )
+                    )}
+                  </CardContent>
+                </Card>
+              </>
+            )}
 
-                <p className="font-medium text-lg mb-2">
-                  {data?.length} éléments
-                </p>
-
-                {loading ? (
-                  <Spinner className="mx-auto" />
-                ) : (
-                  <DataTable data={actualLoanProducts} />
-                )}
-              </CardContent>
-            </Card>
-
-            <div className="absolute bottom-10 self-center flex gap-2">
-              <Button
-                variant="outline"
-                // size="icon-lg"
-                onClick={handleGoBackward}
-                disabled={actualLoanIndex === null || actualLoanIndex <= 0}
-              >
-                <MoveLeftIcon />
-              </Button>
-              <Button
-                variant="outline"
-                // size="icon-lg"
-                onClick={handleGoForward}
-                disabled={
-                  actualLoanIndex === null ||
-                  actualLoanIndex === data.length - 1
-                }
-              >
-                <MoveRightIcon />
-              </Button>
-            </div>
+            {data.length > 0 && (
+              <div className="absolute bottom-10 self-center flex gap-2 items-center">
+                <Button
+                  variant="outline"
+                  size={"sm"}
+                  onClick={handleGoBackward}
+                  disabled={actualLoanIndex === null || actualLoanIndex <= 0}
+                >
+                  <MoveLeftIcon />
+                </Button>
+                <Button onClick={handleRefuse} variant={"destructive"}>
+                  Refuser
+                </Button>
+                <Button onClick={handleValidate} variant={"validate"}>
+                  Valider
+                </Button>
+                <Button
+                  variant="outline"
+                  size={"sm"}
+                  onClick={handleGoForward}
+                  disabled={
+                    actualLoanIndex === null ||
+                    actualLoanIndex === data.length - 1
+                  }
+                >
+                  <MoveRightIcon />
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       </div>

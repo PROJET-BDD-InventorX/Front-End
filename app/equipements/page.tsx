@@ -16,6 +16,11 @@ import { Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { SectionCards } from "@/components/section-cards";
+import {
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu";
 
 export default function Page() {
   const userPublicDataContext = useContext(UserPublicDataContext);
@@ -75,11 +80,26 @@ export default function Page() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader
+        dropdownMenuContent={
+          status == "manager" && (
+            <>
+              <DropdownMenuLabel className="leading-4.5!">
+                Actions sur les Équipements
+              </DropdownMenuLabel>
+              <DropdownMenuGroup>
+                <DropdownMenuItem onSelect={() => null}>
+                  Exporter au Format .csv
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </>
+          )
+        }
+      />
       <div className="flex flex-1 flex-col">
         <div className="@container/main flex flex-1 flex-col gap-2">
           <div className="dashboard-x-padding flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-            {status === "manager" || currentProjectID ? (
+            {status == "manager" || currentProjectID ? (
               <>
                 {/* Header with search bar and category selector  */}
                 <div className="flex gap-5 w-full">
@@ -130,7 +150,7 @@ export default function Page() {
                       Vous devez sélectionner un projet dans la barre de menu
                       avant de continuer !
                     </p>
-                    <p>
+                    <p className="text-muted-foreground mt-2">
                       Vous trouvez que ce message ne devrait pas s'afficher ?
                       Essayez de&nbsp;
                       <button
@@ -139,17 +159,20 @@ export default function Page() {
                       >
                         rafraîchir la page
                       </button>
+                      .
                     </p>
                   </CardContent>
                 </Card>
               </SectionCards>
             )}
+
+            <p>{userPublicData?.status}</p>
           </div>
         </div>
       </div>
 
       {/* Action Buttons in foreground */}
-      {status === "manager" ||
+      {status == "manager" ||
         (currentProjectID && (
           <>
             <div className="flex items-center justify-center w-full">

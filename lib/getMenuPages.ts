@@ -1,9 +1,8 @@
 "use server";
 
-import { IconBuildingWarehouse, IconShoppingCart } from "@tabler/icons-react";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { cookies } from "next/headers";
-import { UserPublicData } from "./types";
+import { NavPage } from "./types";
 import { defaultPages, userData } from "./data";
 
 export default async function getMenuPages() {
@@ -20,21 +19,30 @@ export default async function getMenuPages() {
   //     },
   //   ];
 
-  const managerPages = [
+  const managerPages: NavPage[] = [
     {
       title: "Équipements",
       url: "/equipements",
       icon: "IconBuildingWarehouse",
+      group: 1,
     },
     {
       title: "Emprunts",
       url: "/emprunts",
       icon: "IconShoppingCart",
+      group: 1,
     },
     {
       title: "Demandes",
       url: "/demandes",
       icon: "IconSend",
+      group: 1,
+    },
+    {
+      title: "Responsables",
+      url: "/responsables",
+      icon: "IconUserCog",
+      group: 2,
     },
   ];
 
