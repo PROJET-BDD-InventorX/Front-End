@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/popover";
 import { Category } from "@/lib/types";
 
-const categories = [
 // const categories = [
 //   {
 //     value: "microcontroleur",
