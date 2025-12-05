@@ -34,7 +34,8 @@ export type NavPage = {
 
 export type Product = {
   name: string;
-  category: string;
+  category_name: string;
+  category_id: number;
   description: string;
   // quantity: number;
   /** nombre d'unités disponibles (quantity - borrowed - damaged) */

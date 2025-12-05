@@ -36,12 +36,13 @@ import { Category } from "@/lib/types";
 // ];
 
 type CategoryComboboxProps = {
-  value?: string;
-  onChange?: (value: string) => void;
+  selectedCategory?: number | number;
+  // Value = category ID
+  onChange?: (value: number | undefined) => void;
 };
 
 export function CategoryCombobox({
-  value = "",
+  selectedCategory = undefined,
   onChange,
 }: CategoryComboboxProps) {
   const [open, setOpen] = useState(false);
@@ -74,9 +75,10 @@ export function CategoryCombobox({
           aria-expanded={open}
           className="w-[200px] justify-between"
         >
-          {/* {value
-            ? categories.find((category) => category.value === value)?.label
-            : "Catégorie"} */}
+          {selectedCategory
+            ? categories.find((category) => category.id === selectedCategory)
+                ?.label
+            : "Catégorie"}
           <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -92,17 +94,21 @@ export function CategoryCombobox({
                   key={category.id}
                   value={category.label}
                   onSelect={(currentValue) => {
-                    const newVal = currentValue === value ? "" : currentValue;
+                    // Si la catégorie sélectionnée est recliquée, on la désélectionne
+                    const newVal =
+                      category.id === selectedCategory
+                        ? undefined
+                        : category.id;
                     onChange?.(newVal);
                     setOpen(false);
                   }}
                 >
                   <CheckIcon
                     className={cn(
-                      "mr-2 h-4 w-4"
-                      // value === category.id
-                      //   ? "opacity-100"
-                      //   : "opacity-0"
+                      "mr-2 h-4 w-4",
+                      selectedCategory === category.id
+                        ? "opacity-100"
+                        : "opacity-0"
                     )}
                   />
                   {category.label}

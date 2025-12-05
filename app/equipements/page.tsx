@@ -61,6 +61,7 @@ export default function Page() {
   const [selectionMode, setSelectionMode] = useState<boolean>(false);
 
   const [searchQuery, setSearchQuery] = useState<string>("");
+  // Category ID de la catégorie sélectionnée
   const [selectedCategory, setSelectedCategory] = useState<number | undefined>(
     undefined
   );

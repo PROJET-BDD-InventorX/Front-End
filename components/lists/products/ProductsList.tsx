@@ -39,7 +39,8 @@ import { Product } from "@/lib/types";
 
 type Filters = {
   query?: string;
-  category?: string;
+  // Category ID
+  category?: number;
   trigger?: number;
 };
 
@@ -96,11 +97,9 @@ export default function ProductsList({
     const { query = "", category = "" } = filters;
     const q = query.trim().toLowerCase();
 
-    const filtered = baseProducts.filter((p) => {
-      const matchName = q ? p.name.toLowerCase().includes(q) : true;
-      const matchCategory = category
-        ? p.category.toLowerCase().includes(category.toLowerCase())
-        : true;
+    const filtered = baseProducts.filter((product) => {
+      const matchName = q ? product.name.toLowerCase().includes(q) : true;
+      const matchCategory = category ? product.category_id === category : true;
       return matchName && matchCategory;
     });
 
@@ -135,7 +134,8 @@ export default function ProductsList({
           const {
             id,
             name,
-            category,
+            category_id,
+            category_name,
             description,
             // quantity,
             borrowed_items,
@@ -182,7 +182,7 @@ export default function ProductsList({
                   {name}
                 </ItemTitle>
                 <Badge className="mt-1" variant="outline">
-                  {category}
+                  {category_name}
                 </Badge>
                 <ItemDescription className="line-clamp-4 mt-2">
                   {description}
