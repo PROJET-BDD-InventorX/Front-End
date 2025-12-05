@@ -61,7 +61,9 @@ export default function Page() {
   const [selectionMode, setSelectionMode] = useState<boolean>(false);
 
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState<number | undefined>(
+    undefined
+  );
   const [filteredProductsTrigger, setFilteredProductsTrigger] =
     useState<number>(0);
 
@@ -125,7 +127,7 @@ export default function Page() {
                     />
                   </div>
                   <CategoryCombobox
-                    value={selectedCategory}
+                    selectedCategory={selectedCategory}
                     onChange={setSelectedCategory}
                   />
                 </div>
@@ -165,8 +167,6 @@ export default function Page() {
                 </Card>
               </SectionCards>
             )}
-
-            <p>{userPublicData?.status}</p>
           </div>
         </div>
       </div>

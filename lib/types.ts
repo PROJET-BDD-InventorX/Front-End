@@ -11,6 +11,19 @@ export type UserPublicData = {
   refusedLoans?: number | null;
 };
 
+export type User = {
+  email: string;
+  id: number;
+  first_name: string;
+  last_name: string;
+  status: "student" | "manager";
+  projects?: number | null;
+  /** nombre de demandes d'emprunt validées */
+  accepted_requests?: number | null;
+  /** nombre de demandes d'emprunt refusées */
+  refused_requests?: number | null;
+};
+
 export type NavPage = {
   title: string;
   url: string;
@@ -19,24 +32,33 @@ export type NavPage = {
   group?: number;
 };
 
-export type ProductItem = {
+export type Product = {
   name: string;
   category: string;
   description: string;
-  quantity: number;
+  // quantity: number;
   /** nombre d'unités disponibles (quantity - borrowed - damaged) */
-  available?: number;
-  image: null;
-  damaged?: number;
-  borrowed?: number;
+  available_items?: number;
+  image?: null;
+  damaged_items?: number;
+  borrowed_items?: number;
   id: number;
 };
 
-export type Project = {
-  name: string;
+export type Category = {
   id: number;
-  respID: number;
-  description: string;
+  label: string;
+};
+
+export type Project = {
+  id: number;
+  title: string;
+  description?: string;
+  start_date: Date;
+  end_date: Date;
+  course_name: string;
+  student_ids: number[];
+  team_leader_id: number;
 };
 
 export type Loan = {

@@ -9,14 +9,6 @@ import { Spinner } from "@/components/ui/spinner";
 import { IconUser } from "@tabler/icons-react";
 
 export default function Page() {
-  // const [data, setData] = useState<UserPublicData>()
-
-  // useEffect(() => {
-  //     const userDataRes = userData
-
-  //     setData(userDataRes)
-  // })
-
   const context = useContext(UserPublicDataContext);
 
   if (!context)
@@ -47,7 +39,8 @@ export default function Page() {
 
   const { userPublicData } = context;
 
-  const { firstname, lastname, id, status, projects } = userPublicData ?? {};
+  const { firstname, lastname, id, status, projects, email } =
+    userPublicData ?? {};
 
   return (
     <>
@@ -85,7 +78,7 @@ export default function Page() {
                     </li>
                     <li>
                       <b>Adresse mail : </b>
-                      {id}@umons.ac.be
+                      {email}
                     </li>
                     {status == "student" && projects && (
                       <li>

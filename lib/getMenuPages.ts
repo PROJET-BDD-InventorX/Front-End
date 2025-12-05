@@ -44,6 +44,12 @@ export default async function getMenuPages() {
       icon: "IconUserCog",
       group: 2,
     },
+    {
+      title: "Projets",
+      url: "/projets",
+      icon: "IconUsers",
+      group: 2,
+    },
   ];
 
   const cookieStore = await cookies();
@@ -56,22 +62,45 @@ export default async function getMenuPages() {
 
   console.log("Token found : ", token);
 
-  try {
-    const decoded: JwtPayload | string = jwt.verify(
-      token,
-      process.env.JWT_SIGNATURE!
-    );
-    console.log("User session found : ", decoded);
+  const userRes = await fetch(`${process.env.BASE_ROUTE}/users/me`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
-    // GET USER DATA FROM DB WITH ID
-
-    if (userData.status == "manager") {
-      return managerPages;
-    }
-
-    return defaultPages;
-  } catch (err) {
-    console.warn(err);
+  if (!userRes.ok) {
+    console.warn("Failed to fetch user data with token");
     return defaultPages;
   }
+
+  const userData = await userRes.json();
+
+  console.log("userData : ", userData);
+
+  if (userData.status == "manager") {
+    return managerPages;
+  }
+
+  return defaultPages;
+
+  // try {
+  //   // const decoded: JwtPayload | string = jwt.verify(
+  //   //   token,
+  //   //   process.env.JWT_SIGNATURE!
+  //   // );
+  //   // console.log("User session found : ", decoded);
+
+  //   // GET USER DATA FROM DB WITH ID
+
+  //   if (userData.status == "manager") {
+  //     return managerPages;
+  //   }
+
+  //   return defaultPages;
+  // } catch (err) {
+  //   console.warn(err);
+  //   return defaultPages;
+  // }
 }

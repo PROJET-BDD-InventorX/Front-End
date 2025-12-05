@@ -31,11 +31,11 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { products } from "@/lib/data";
 import { IconCheck } from "@tabler/icons-react";
 import { MoreVerticalIcon } from "lucide-react";
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState, useEffect, use } from "react";
 import { Separator } from "@/components/ui/separator";
+import { Product } from "@/lib/types";
 
 type Filters = {
   query?: string;
@@ -45,11 +45,9 @@ type Filters = {
 
 export default function ProductsList({
   selectionMode,
-  products: productsProp,
   filters,
 }: {
   selectionMode: boolean;
-  products?: typeof products;
   filters?: Filters;
 }) {
   const userPublicDataContext = useContext(UserPublicDataContext);
@@ -69,12 +67,26 @@ export default function ProductsList({
   const { status } = userPublicData ?? {};
 
   const [showAlertDialog, setShowAlertDialog] = useState<boolean>(false);
-  // Keep a default list (base) and a displayed list to avoid reloading data repeatedly
-  const baseProducts = productsProp ?? products;
-  const [displayedProducts, setDisplayedProducts] = useState(baseProducts);
+  const [baseProducts, setBaseProducts] = useState<Product[]>([]);
+  const [displayedProducts, setDisplayedProducts] = useState<Product[]>([]);
+
+  const [loading, setLoading] = useState<boolean>(true);
 
   // Apply filters when trigger changes (or when filters change)
   // Filter effect
+  useEffect(() => {
+    fetch("/api/items")
+      .then((res) => res.json())
+      .then((products: Product[]) => {
+        setBaseProducts(products);
+        setDisplayedProducts(products);
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.error("Error fetching products:", error);
+      });
+  }, []);
+
   useEffect(() => {
     if (!filters) {
       setDisplayedProducts(baseProducts);
@@ -110,6 +122,8 @@ export default function ProductsList({
     alert("Export to CSV functionality to be implemented.");
   };
 
+  if (loading) return <Spinner className="self-center" />;
+
   return (
     <>
       <ItemGroup className="grid grid-cols-3 lg:grid-cols-4 gap-4 w-full">
@@ -123,10 +137,10 @@ export default function ProductsList({
             name,
             category,
             description,
-            quantity,
-            borrowed,
-            damaged,
-            available,
+            // quantity,
+            borrowed_items,
+            damaged_items,
+            available_items,
           } = product;
 
           const toggleSelectItem = () => {
@@ -142,8 +156,6 @@ export default function ProductsList({
               }
             }
           };
-
-          const availableQuantity = quantity - (damaged ?? 0) - (borrowed ?? 0);
 
           return (
             <Item
@@ -183,37 +195,42 @@ export default function ProductsList({
                     <>
                       <li className="">
                         <span className="font-medium">
-                          Disponible{availableQuantity == 1 ? "" : "s"} :
+                          Disponible{available_items == 1 ? "" : "s"} :
                         </span>{" "}
                         <span className="text-green-500">
-                          {availableQuantity}
+                          {available_items}
                         </span>
                       </li>
                       <li className="">
                         <span className="font-medium">
-                          Emprunté{(borrowed ?? 0) == 1 ? "" : "s"} :
+                          Emprunté{(borrowed_items ?? 0) == 1 ? "" : "s"} :
                         </span>{" "}
-                        <span className="text-orange-400">{borrowed}</span>
+                        <span className="text-orange-400">
+                          {borrowed_items}
+                        </span>
                       </li>
                       <li className="">
                         <span className="font-medium">
-                          Endommagé{(damaged ?? 0) == 1 ? "" : "s"} :
+                          Endommagé{(damaged_items ?? 0) == 1 ? "" : "s"} :
                         </span>{" "}
-                        <span className="text-red-500">{damaged}</span>
+                        <span className="text-red-500">{damaged_items}</span>
                       </li>
                       <li className="my-1.5">
                         <Separator />
                       </li>
                       <li className="">
-                        <span className="font-medium">Total :</span> {quantity}
+                        <span className="font-medium">Total :</span>{" "}
+                        {(available_items ?? 0) +
+                          (borrowed_items ?? 0) +
+                          (damaged_items ?? 0)}
                       </li>
                     </>
                   ) : (
                     <li className="">
                       <span className="font-medium">
-                        Disponible{(available ?? 0) == 1 ? "" : "s"} :
+                        Disponible{(available_items ?? 0) == 1 ? "" : "s"} :
                       </span>{" "}
-                      <span className="text-green-500">{available}</span>
+                      <span className="text-green-500">{available_items}</span>
                     </li>
                   )}
                 </ul>

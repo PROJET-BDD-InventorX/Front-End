@@ -17,7 +17,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { UserPublicData } from "@/lib/types";
+import { User } from "@/lib/types";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,7 +31,7 @@ import { Button } from "@/components/ui/button";
 import { MoreVerticalIcon } from "lucide-react";
 import { useState } from "react";
 
-export function DataTable({ data }: { data: UserPublicData[] | null }) {
+export function DataTable({ data }: { data: User[] | null }) {
   const [showAlertDialog, setShowAlertDialog] = useState<boolean>(false);
 
   const hadleRemoveUserFromManagers = (id: number) => {};
@@ -44,6 +44,9 @@ export function DataTable({ data }: { data: UserPublicData[] | null }) {
             <TableRow className="*:font-bold">
               <TableHead>Prénom</TableHead>
               <TableHead>Nom</TableHead>
+
+              <TableHead>Mail</TableHead>
+
               <TableHead>Demandes Validées</TableHead>
               <TableHead>Demandes Refusées</TableHead>
 
@@ -53,20 +56,22 @@ export function DataTable({ data }: { data: UserPublicData[] | null }) {
           <TableBody>
             {data?.map((user, index) => {
               const {
-                firstname,
-                lastname,
+                first_name,
+                last_name,
                 email,
-                validatedLoans,
-                refusedLoans,
+                accepted_requests,
+                refused_requests,
                 id,
               } = user;
               return (
                 <TableRow key={index}>
-                  <TableCell className="font-medium">{firstname}</TableCell>
-                  <TableCell className="font-medium">{lastname}</TableCell>
+                  <TableCell className="font-medium">{first_name}</TableCell>
+                  <TableCell className="font-medium">{last_name}</TableCell>
 
-                  <TableCell className="">{validatedLoans}</TableCell>
-                  <TableCell className="">{refusedLoans}</TableCell>
+                  <TableCell>{email}</TableCell>
+
+                  <TableCell className="">{accepted_requests}</TableCell>
+                  <TableCell className="">{refused_requests}</TableCell>
 
                   <TableCell className="text-right">
                     <DropdownMenu modal={false}>
@@ -88,7 +93,7 @@ export function DataTable({ data }: { data: UserPublicData[] | null }) {
                         </DropdownMenuLabel>
                         <DropdownMenuGroup>
                           <DropdownMenuItem onSelect={() => null}>
-                            Envoyer un Mail à {firstname}
+                            Envoyer un Mail à {first_name}
                           </DropdownMenuItem>
                           <DropdownMenuItem onSelect={() => null}>
                             Copier l'Identifiant
@@ -111,9 +116,9 @@ export function DataTable({ data }: { data: UserPublicData[] | null }) {
                                     Êtes-vous sûr ?
                                   </AlertDialogTitle>
                                   <AlertDialogDescription>
-                                    Voulez-vous vraiment supprimer {firstname}{" "}
-                                    {lastname}
-                                    <b>{firstname}</b> de la liste des
+                                    Voulez-vous vraiment supprimer {first_name}{" "}
+                                    {last_name}
+                                    <b>{first_name}</b> de la liste des
                                     responsables ?
                                   </AlertDialogDescription>
                                 </AlertDialogHeader>

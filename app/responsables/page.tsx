@@ -8,8 +8,7 @@ import { useContext, useEffect, useState } from "react";
 import { UserPublicDataContext } from "../providers";
 import { notFound } from "next/navigation";
 import TextInfo from "@/components/info/TextInfo";
-import { UserPublicData } from "@/lib/types";
-import { managers } from "@/lib/data";
+import { User, UserPublicData } from "@/lib/types";
 import { DataTable } from "./users-table";
 import { Button } from "@/components/ui/button";
 import { UserPlusIcon } from "lucide-react";
@@ -48,11 +47,27 @@ export default function Page() {
 
   const { status } = userPublicData || {};
 
-  const [data, setData] = useState<UserPublicData[] | null>(null);
+  const [data, setData] = useState<User[] | null>(null);
+
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    setData(managers);
-  });
+    fetch(`/api/users/managers`, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+    })
+      .then((res) => res.json())
+      .then((data: User[] | null) => {
+        if (data) {
+          setData(data);
+        }
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.error("Error fetching managers data:", error);
+        setData(null);
+      });
+  }, []);
 
   const handleAddUserToManagers = () => {};
 
@@ -78,27 +93,31 @@ export default function Page() {
               text="Vous pouvez visualiser ici les différents responsables et en ajouter des nouveaux."
             />
 
-            <div className="">
-              <div className="flex justify-between items-center">
-                {data ? (
-                  <p className="font-medium text-lg mb-2">
-                    {data.length} utilisateur
-                    {data.length == 1 ? "" : "s"}
-                  </p>
-                ) : (
-                  <></>
-                )}
+            {loading ? (
+              <Spinner className="self-center" />
+            ) : (
+              <div className="">
+                <div className="flex justify-between items-center">
+                  {data ? (
+                    <p className="font-medium text-lg mb-2">
+                      {data.length} utilisateur
+                      {data.length == 1 ? "" : "s"}
+                    </p>
+                  ) : (
+                    <></>
+                  )}
 
-                <Button
-                  onSelect={handleAddUserToManagers}
-                  size={"sm"}
-                  variant={"ghost"}
-                >
-                  <UserPlusIcon className="size-5" />
-                </Button>
+                  <Button
+                    onSelect={handleAddUserToManagers}
+                    size={"sm"}
+                    variant={"ghost"}
+                  >
+                    <UserPlusIcon className="size-5" />
+                  </Button>
+                </div>
+                <DataTable data={data} />
               </div>
-              <DataTable data={data} />
-            </div>
+            )}
           </div>
         </div>
       </div>

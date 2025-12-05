@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import React, { useEffect, useState } from "react";
 import { CheckIcon, ChevronsUpDownIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -18,29 +18,53 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { Category } from "@/lib/types";
 
 const categories = [
-  {
-    value: "microcontroleur",
-    label: "Microcontrôleur",
-  },
-  {
-    value: "stockage",
-    label: "Stockage",
-  },
-  {
-    value: "accessoire",
-    label: "Accessoire",
-  },
-];
+// const categories = [
+//   {
+//     value: "microcontroleur",
+//     label: "Microcontrôleur",
+//   },
+//   {
+//     value: "stockage",
+//     label: "Stockage",
+//   },
+//   {
+//     value: "accessoire",
+//     label: "Accessoire",
+//   },
+// ];
 
 type CategoryComboboxProps = {
   value?: string;
   onChange?: (value: string) => void;
 };
 
-export function CategoryCombobox({ value = "", onChange }: CategoryComboboxProps) {
-  const [open, setOpen] = React.useState(false);
+export function CategoryCombobox({
+  value = "",
+  onChange,
+}: CategoryComboboxProps) {
+  const [open, setOpen] = useState(false);
+
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    fetch(`api/items/categories`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+      .then((res) => res.json())
+      .then((data: Category[]) => {
+        console.log("Fetched categories:", data);
+        setCategories(data);
+      })
+      .catch((error) => {
+        console.error("Error fetching categories:", error);
+      });
+  }, []);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -51,7 +75,9 @@ export function CategoryCombobox({ value = "", onChange }: CategoryComboboxProps
           aria-expanded={open}
           className="w-[200px] justify-between"
         >
-          {value ? categories.find((cat) => cat.value === value)?.label : "Catégorie"}
+          {/* {value
+            ? categories.find((category) => category.value === value)?.label
+            : "Catégorie"} */}
           <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -62,18 +88,25 @@ export function CategoryCombobox({ value = "", onChange }: CategoryComboboxProps
           <CommandList>
             <CommandEmpty>Pas de catégorie trouvée.</CommandEmpty>
             <CommandGroup>
-              {categories.map((cat) => (
+              {categories.map((category) => (
                 <CommandItem
-                  key={cat.value}
-                  value={cat.value}
+                  key={category.id}
+                  value={category.label}
                   onSelect={(currentValue) => {
                     const newVal = currentValue === value ? "" : currentValue;
                     onChange?.(newVal);
                     setOpen(false);
                   }}
                 >
-                  <CheckIcon className={cn("mr-2 h-4 w-4", value === cat.value ? "opacity-100" : "opacity-0")} />
-                  {cat.label}
+                  <CheckIcon
+                    className={cn(
+                      "mr-2 h-4 w-4"
+                      // value === category.id
+                      //   ? "opacity-100"
+                      //   : "opacity-0"
+                    )}
+                  />
+                  {category.label}
                 </CommandItem>
               ))}
             </CommandGroup>

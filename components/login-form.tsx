@@ -46,10 +46,12 @@ export function LoginForm({
 
       const data = await loginRes.json();
 
+      const { user } = data;
+
       if (loginRes.ok) {
         // Ok
         if (setUserPublicData) {
-          setUserPublicData(data.user);
+          setUserPublicData(user);
         }
         toggleAuth();
       } else {

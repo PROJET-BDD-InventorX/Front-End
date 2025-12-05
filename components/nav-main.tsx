@@ -5,6 +5,7 @@ import {
   IconSend,
   IconShoppingCart,
   IconUserCog,
+  IconUsers,
 } from "@tabler/icons-react";
 
 import {
@@ -17,18 +18,22 @@ import {
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useContext, useEffect, useState } from "react";
+
 import { UserPublicDataContext } from "@/app/providers";
+
 import { Spinner } from "./ui/spinner";
+import { Separator } from "./ui/separator";
+
 import getMenuPages from "@/lib/getMenuPages";
 import { defaultPages } from "@/lib/data";
 import { NavPage } from "@/lib/types";
-import { Separator } from "./ui/separator";
 
 const icons = {
   IconShoppingCart,
   IconBuildingWarehouse,
   IconSend,
   IconUserCog,
+  IconUsers,
 };
 
 export function NavMain() {

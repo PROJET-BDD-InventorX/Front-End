@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
-import bcrypt from "bcryptjs";
 import { createAccessToken } from "@/lib/utils";
 import { userData } from "@/lib/data";
 
@@ -10,8 +9,6 @@ export async function POST(request: Request) {
     const body = await request.json();
 
     const { email, password } = body;
-    console.log(email);
-    console.log(password);
 
     const cookieStore = await cookies();
 
@@ -22,55 +19,26 @@ export async function POST(request: Request) {
       return NextResponse.json("Invalid email format", { status: 400 });
     }
 
-    //   GOOD CREDENTIALS : admin@inventorx.com - 12345
+    const loginRes = await fetch(`${process.env.BASE_ROUTE}/users/sign_in`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ login: email, password }),
+      // body: new URLSearchParams({ login: email, password }),
+    });
 
-    if (email !== "admin@inventorx.com") {
-      console.log("error with the email 2");
-      return NextResponse.json(
-        "We don't have any account linked to this email adress !",
-        { status: 400 }
-      );
-    }
+    console.log(loginRes);
 
-    // README:
-    // Verify if email adress exists in our db
-    //  -> if not, return an error
-    //  -> if yes, compare the hashed password with the local hached password (use eg await bcrypt.compare("B4c0/\/", hash);)
-    // If both passwords are equal, create jwt token with header, payload (email adress and user role) and signature (local signature only known from server, stored in .env)
-    // We store that jwt token in an HTTP-ONLY cookie that front can access
-    // When we reconnect to the site, we get that jwt token (if it exists) and we verify his signature with jwt.verify(...), if ok we connect the user to his account
+    const data = await loginRes.json();
 
-    const salt = await bcrypt.genSalt(10);
+    console.log(data);
 
-    const tempPassword = "12345";
-    const tempPasswordHash = await bcrypt.hash(tempPassword, salt);
-
-    // Compare local password with the hashed one in the db -> return boolean
-    const passwordsComparison = await bcrypt.compare(
-      password,
-      tempPasswordHash
-    );
-    if (passwordsComparison) {
-      // Equal => get data and generate a jwt
-      // const userData: {
-      //   email: string;
-      //   id: number;
-      //   status: "student" | "manager";
-      // } = { email: "admin@inventorx.com", id: 240333, status: "student" };
-      // const userData: {
-      //   id: number;
-      //   status: "student" | "manager";
-      // } = { id: 240333, status: "student" };
-
-      const accessToken = createAccessToken({
-        id: userData.id,
-        status: userData.status,
-      });
-      console.log("accessToken", accessToken);
-      if (accessToken) {
+    if (loginRes.ok) {
+      if (data.access_token) {
         cookieStore.set({
           name: "auth_token",
-          value: accessToken,
+          value: data.access_token,
           httpOnly: true,
           secure: process.env.NODE_ENV === "production",
           maxAge: 3600, // maxAge in seconds
