@@ -45,13 +45,8 @@ export default async function RootLayout({
                 } as React.CSSProperties
               }
             >
-              {/* <Providers user={user}> */}
               <AppSidebar variant="inset" />
-              <SidebarInset>
-                {/* <SiteHeader /> */}
-                {children}
-              </SidebarInset>
-              {/* </Providers> */}
+              <SidebarInset>{children}</SidebarInset>
             </SidebarProvider>
           </LoginGate>
         </Providers>

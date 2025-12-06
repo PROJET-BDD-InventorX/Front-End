@@ -47,20 +47,16 @@ type Filters = {
 export default function ProductsList({
   selectionMode,
   filters,
+  products: baseProducts,
 }: {
   selectionMode: boolean;
   filters?: Filters;
+  products: Product[];
 }) {
   const userPublicDataContext = useContext(UserPublicDataContext);
   const selectedProductsContext = useContext(SelectedProductsContext);
 
-  if (!selectedProductsContext || !userPublicDataContext) {
-    return (
-      <>
-        <Spinner className="self-center" />
-      </>
-    );
-  }
+  if (!selectedProductsContext || !userPublicDataContext) return null;
 
   const { userPublicData } = userPublicDataContext;
   const { selectedProducts, setSelectedProducts } = selectedProductsContext;
@@ -68,27 +64,17 @@ export default function ProductsList({
   const { status } = userPublicData ?? {};
 
   const [showAlertDialog, setShowAlertDialog] = useState<boolean>(false);
-  const [baseProducts, setBaseProducts] = useState<Product[]>([]);
-  const [displayedProducts, setDisplayedProducts] = useState<Product[]>([]);
 
-  const [loading, setLoading] = useState<boolean>(true);
-
-  // Apply filters when trigger changes (or when filters change)
-  // Filter effect
-  useEffect(() => {
-    fetch("/api/items")
-      .then((res) => res.json())
-      .then((products: Product[]) => {
-        setBaseProducts(products);
-        setDisplayedProducts(products);
-        setLoading(false);
-      })
-      .catch((error) => {
-        console.error("Error fetching products:", error);
-      });
-  }, []);
+  const [displayedProducts, setDisplayedProducts] = useState<Product[]>(
+    baseProducts ?? []
+  );
 
   useEffect(() => {
+    if (baseProducts.length === 0) {
+      setDisplayedProducts([]);
+      return;
+    }
+
     if (!filters) {
       setDisplayedProducts(baseProducts);
       return;
@@ -120,8 +106,6 @@ export default function ProductsList({
   const handleExportCSV = (id: number) => {
     alert("Export to CSV functionality to be implemented.");
   };
-
-  if (loading) return <Spinner className="mx-auto my-auto size-6" />;
 
   return (
     <>

@@ -19,14 +19,17 @@ export async function POST(request: Request) {
       return NextResponse.json("Invalid email format", { status: 400 });
     }
 
-    const loginRes = await fetch(`${process.env.BASE_ROUTE}/users/sign_in`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ login: email, password }),
-      // body: new URLSearchParams({ login: email, password }),
-    });
+    const loginRes = await fetch(
+      `${process.env.NEXT_PUBLIC_BASE_ROUTE}/users/sign_in`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ login: email, password }),
+        // body: new URLSearchParams({ login: email, password }),
+      }
+    );
 
     console.log(loginRes);
 

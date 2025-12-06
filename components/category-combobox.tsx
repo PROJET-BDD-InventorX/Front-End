@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { CheckIcon, ChevronsUpDownIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -20,51 +20,19 @@ import {
 } from "@/components/ui/popover";
 import { Category } from "@/lib/types";
 
-// const categories = [
-//   {
-//     value: "microcontroleur",
-//     label: "Microcontrôleur",
-//   },
-//   {
-//     value: "stockage",
-//     label: "Stockage",
-//   },
-//   {
-//     value: "accessoire",
-//     label: "Accessoire",
-//   },
-// ];
-
 type CategoryComboboxProps = {
   selectedCategory?: number | number;
   // Value = category ID
   onChange?: (value: number | undefined) => void;
+  categories: Category[];
 };
 
 export function CategoryCombobox({
   selectedCategory = undefined,
   onChange,
+  categories,
 }: CategoryComboboxProps) {
   const [open, setOpen] = useState(false);
-
-  const [categories, setCategories] = useState<Category[]>([]);
-
-  useEffect(() => {
-    fetch(`api/items/categories`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
-      .then((res) => res.json())
-      .then((data: Category[]) => {
-        console.log("Fetched categories:", data);
-        setCategories(data);
-      })
-      .catch((error) => {
-        console.error("Error fetching categories:", error);
-      });
-  }, []);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

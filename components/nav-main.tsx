@@ -44,6 +44,8 @@ export function NavMain() {
   const [navPages1, setNavPages1] = useState<NavPage[]>([]);
   const [navPages2, setNavPages2] = useState<NavPage[]>([]);
 
+  const [loading, setLoading] = useState(true);
+
   if (!context) {
     return (
       <SidebarGroup>
@@ -55,10 +57,10 @@ export function NavMain() {
   const { userPublicData } = context;
 
   useEffect(() => {
-    handleNavPages();
+    handleGetNavPages();
   }, []);
 
-  const handleNavPages = async () => {
+  const handleGetNavPages = async () => {
     if (userPublicData?.status !== "student") {
       // If local status is different than students, get the pages from server action (to be sure of the user status)
       const pages: NavPage[] = await getMenuPages();
@@ -73,7 +75,11 @@ export function NavMain() {
     } else {
       setNavPages1(defaultPages);
     }
+
+    setLoading(false);
   };
+
+  if (loading) return <Spinner className="self-center mt-5" />;
 
   return (
     <SidebarGroup>

@@ -7,8 +7,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Loan } from "@/lib/types";
-import { IconPhoto } from "@tabler/icons-react";
-import { useContext, useEffect, useState } from "react";
+import { useContext } from "react";
 import { UserPublicDataContext } from "@/app/providers";
 import { loans } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function DataTable() {
+export function DataTable({ data }: { data: Loan[] }) {
   const userPublicDataContext = useContext(UserPublicDataContext);
 
   if (!userPublicDataContext) return null;
@@ -34,20 +33,6 @@ export function DataTable() {
   const { userPublicData } = userPublicDataContext;
 
   const { status } = userPublicData ?? {};
-
-  const [data, setData] = useState<Loan[]>([]);
-
-  useEffect(() => {
-    // GET DATA OF LOANS BY GIVING ALL THE IDS
-    // fetch("/api/products/by-ids", {
-    //   method: "POST",
-    //   body: JSON.stringify({ ids: selectedProducts }),
-    // })
-    //   .then((res) => res.json())
-    //   .then(setData);
-
-    setData(loans);
-  }, []);
 
   return (
     <div className="overflow-hidden rounded-md border px-5">

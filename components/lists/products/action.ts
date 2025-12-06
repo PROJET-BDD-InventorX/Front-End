@@ -13,13 +13,16 @@ export async function getProducts(): Promise<Product[]> {
     return [];
   }
 
-  const productsRes = await fetch(`${process.env.BASE_ROUTE}/items`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  const productsRes = await fetch(
+    `${process.env.NEXT_PUBLIC_BASE_ROUTE}/items`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
 
   if (!productsRes.ok) {
     console.warn("Failed to fetch products data with token");

@@ -14,13 +14,16 @@ export async function getUserFromCookie() {
   } else {
     console.log("Token found : ", token);
 
-    const userRes = await fetch(`${process.env.BASE_ROUTE}/users/me`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    const userRes = await fetch(
+      `${process.env.NEXT_PUBLIC_BASE_ROUTE}/users/me`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
 
     console.log(userRes);
 
