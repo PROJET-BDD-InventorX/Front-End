@@ -39,7 +39,7 @@ export const generateProjectValue = (name: string) => {
 
 export const logOut = async () => {
   try {
-    const logOutRes = await fetch("/api/logout", {
+    const logOutRes = await fetch("/api/users/logout", {
       method: "POST",
     });
 

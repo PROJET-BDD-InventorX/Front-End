@@ -36,7 +36,7 @@ export function LoginForm({
     e.preventDefault(); // !! prevent typeError : load failed
 
     try {
-      const loginRes = await fetch("/api/login", {
+      const loginRes = await fetch("/api/users/sign_in", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
