@@ -73,7 +73,7 @@ export function CategoryCombobox({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-[200px] justify-between"
+          className="w-[250px] justify-between"
         >
           {selectedCategory
             ? categories.find((category) => category.id === selectedCategory)
@@ -83,7 +83,7 @@ export function CategoryCombobox({
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent className="w-[200px] p-0">
+      <PopoverContent className="w-[250px] p-0">
         <Command>
           <CommandInput placeholder="Chercher une catégorie" />
           <CommandList>
@@ -102,6 +102,7 @@ export function CategoryCombobox({
                     onChange?.(newVal);
                     setOpen(false);
                   }}
+                  className=""
                 >
                   <CheckIcon
                     className={cn(

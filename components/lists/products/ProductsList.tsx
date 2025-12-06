@@ -94,7 +94,7 @@ export default function ProductsList({
       return;
     }
 
-    const { query = "", category = "" } = filters;
+    const { query = "", category = undefined } = filters;
     const q = query.trim().toLowerCase();
 
     const filtered = baseProducts.filter((product) => {
@@ -121,7 +121,7 @@ export default function ProductsList({
     alert("Export to CSV functionality to be implemented.");
   };
 
-  if (loading) return <Spinner className="self-center" />;
+  if (loading) return <Spinner className="mx-auto my-auto size-6" />;
 
   return (
     <>

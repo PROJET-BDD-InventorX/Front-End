@@ -101,7 +101,7 @@ export default function Page() {
       />
       <div className="flex flex-1 flex-col">
         <div className="@container/main flex flex-1 flex-col gap-2">
-          <div className="dashboard-x-padding flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+          <div className="dashboard-x-padding flex h-full flex-col gap-4 py-4 md:gap-6 md:py-6">
             {status == "manager" || currentProjectID ? (
               <>
                 {/* Header with search bar and category selector  */}
@@ -127,6 +127,7 @@ export default function Page() {
                       className="absolute left-3 pointer-events-none opacity-50"
                     />
                   </div>
+                  {selectedCategory}
                   <CategoryCombobox
                     selectedCategory={selectedCategory}
                     onChange={setSelectedCategory}
