@@ -13,6 +13,7 @@ import { useContext, useState } from "react";
 import { IconEye, IconEyeClosed } from "@tabler/icons-react";
 import { UserPublicDataContext } from "@/app/providers";
 import { Spinner } from "./ui/spinner";
+import { signIn } from "@/lib/django/users";
 
 export function LoginForm({
   className,
@@ -35,33 +36,17 @@ export function LoginForm({
   const login = async (e: React.FormEvent) => {
     e.preventDefault(); // !! prevent typeError : load failed
 
-    try {
-      const loginRes = await fetch("/api/users/sign_in", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await loginRes.json();
-
-      const { user } = data;
-
-      if (loginRes.ok) {
-        // Ok
+    signIn(formData)
+      .then((user) => {
+        console.log(user);
         if (setUserPublicData) {
           setUserPublicData(user);
         }
         toggleAuth();
-      } else {
-        console.log(data);
-        alert(data);
-      }
-    } catch (err) {
-      alert("Internal error");
-      console.log("Internal error");
-    }
+      })
+      .catch((err) => {
+        alert(err);
+      });
   };
 
   const setFormField = (field: string, text: string) => {
@@ -71,18 +56,6 @@ export function LoginForm({
   const toggleShowPassword = () => {
     setShowPassword((prev) => !prev);
   };
-
-  // const handleTest = async () => {
-  //   const projectsRes = await fetch("http://100.117.205.35:8000/projects/", {
-  //     method: "GET",
-  //   });
-
-  //   const data = await projectsRes.json();
-  //   // console.log(data);
-  //   // alert(data[0]?.titre || "No data");
-
-  //   setData(data);
-  // };
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
@@ -128,31 +101,11 @@ export function LoginForm({
               </Field>
               <Field>
                 <Button type="submit">Se connecter</Button>
-                {/* <FieldDescription className="text-center">
-                  Don&apos;t have an account? <a href="#">Sign up</a>
-                </FieldDescription> */}
               </Field>
             </FieldGroup>
           </form>
-          {/* <Button onClick={handleTest}>TEST DJANGO CONNECTION</Button> */}
         </CardContent>
       </Card>
-
-      {/* {data.length > 0 && (
-        <Card>
-          <ul>
-            {data.map((item: any) => (
-              <li key={item.id}>
-                {item.id} - {item.titre} : {item.description}
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )} */}
-      {/* <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our <a href="#">Terms of Service</a>{" "}
-        and <a href="#">Privacy Policy</a>.
-      </FieldDescription> */}
     </div>
   );
 }

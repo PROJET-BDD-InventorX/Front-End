@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { IconColorPicker, IconSend, IconX } from "@tabler/icons-react";
 import { useContext, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   CurrentProjectIDContext,
   SelectedProductsContext,
@@ -77,6 +78,7 @@ export default function Page({ data }: { data: Data }) {
   const { userPublicData } = userPublicDataContext;
   const { currentProjectID } = currentProjectIDContext;
   const { selectedProducts, setSelectedProducts } = selectedProductsContext;
+  const router = useRouter();
 
   const { status } = userPublicData ?? {};
 
@@ -85,6 +87,12 @@ export default function Page({ data }: { data: Data }) {
       setSelectedProducts([]);
     }
     setSelectionMode((prev) => !prev);
+  };
+
+  const handleNavigateToSendRequest = () => {
+    const idsParam = selectedProducts.map((p) => p.id).join(",");
+    const url = `/equipements/envoi-de-la-demande?ids=${idsParam}&project=${currentProjectID}`;
+    window.open(url, "_blank");
   };
 
   return (
@@ -204,8 +212,12 @@ export default function Page({ data }: { data: Data }) {
                       Annuler
                     </Button>
                     {selectedProducts && selectedProducts.length > 0 && (
-                      <Button asChild variant="outline" className="text-md">
-                        <a
+                      <Button
+                        variant="outline"
+                        className="text-md"
+                        onClick={handleNavigateToSendRequest}
+                      >
+                        {/* <a
                           target="_blank"
                           rel="noopener noreferrer"
                           href={"/equipements/envoi-de-la-demande"}
@@ -215,7 +227,9 @@ export default function Page({ data }: { data: Data }) {
                         >
                           <IconSend className="size-5" />
                           Demander
-                        </a>
+                        </a> */}
+                        <IconSend className="size-5" />
+                        Demander
                       </Button>
                     )}
                   </>

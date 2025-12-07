@@ -84,6 +84,8 @@ export default function ProductsList({
     const q = query.trim().toLowerCase();
 
     const filtered = baseProducts.filter((product) => {
+      // if (!product.name) return false;
+
       const matchName = q ? product.name.toLowerCase().includes(q) : true;
       const matchCategory = category ? product.category_id === category : true;
       return matchName && matchCategory;

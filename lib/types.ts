@@ -1,15 +1,15 @@
-export type UserPublicData = {
-  email: string;
-  id: number;
-  firstname: string;
-  lastname: string;
-  status: "student" | "manager";
-  projects?: number | null;
-  /** nombre de demandes d'emprunt validées */
-  validatedLoans?: number | null;
-  /** nombre de demandes d'emprunt refusées */
-  refusedLoans?: number | null;
-};
+// export type UserPublicData = {
+//   email: string;
+//   id: number;
+//   firstname: string;
+//   lastname: string;
+//   status: "student" | "manager";
+//   projects?: number | null;
+//   /** nombre de demandes d'emprunt validées */
+//   validatedLoans?: number | null;
+//   /** nombre de demandes d'emprunt refusées */
+//   refusedLoans?: number | null;
+// };
 
 export type User = {
   email: string;

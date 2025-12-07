@@ -23,6 +23,8 @@ export default async function Page() {
   );
   const products = await productsRes.json();
 
+  console.log(products);
+
   const categoriesRes = await fetch(
     `${process.env.NEXT_PUBLIC_BASE_ROUTE}/items/categories`,
     {

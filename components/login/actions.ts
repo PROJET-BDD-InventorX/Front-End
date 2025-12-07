@@ -25,8 +25,6 @@ export async function getUserFromCookie() {
       }
     );
 
-    console.log(userRes);
-
     if (!userRes.ok) {
       console.warn("Failed to fetch user data with token");
       return null;
@@ -34,7 +32,7 @@ export async function getUserFromCookie() {
 
     const userData = await userRes.json();
 
-    console.log("userData : ", userData);
+    console.log("userData from django : ", userData);
 
     return userData;
   }

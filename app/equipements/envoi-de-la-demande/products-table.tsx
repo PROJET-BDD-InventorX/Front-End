@@ -21,14 +21,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { ProductItem } from "@/lib/types";
 import { IconPhoto, IconX } from "@tabler/icons-react";
 import { useContext, useEffect, useState } from "react";
 import { SelectedProductsContext } from "@/app/providers";
-import { products } from "@/lib/data";
+
+import { Product } from "@/lib/types";
 
 export function DataTable() {
-  const [data, setData] = useState<ProductItem[]>([]);
+  const [data, setData] = useState<Product[]>([]);
 
   const selectedProductsContext = useContext(SelectedProductsContext);
 

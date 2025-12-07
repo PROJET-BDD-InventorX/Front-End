@@ -43,8 +43,8 @@ export function NavUser() {
   }
   const { userPublicData } = context;
 
-  const { firstname = "", lastname = "", email = "" } = userPublicData ?? {};
-  const initials = `${firstname.charAt(0)}${lastname.charAt(0)}`;
+  const { first_name = "", last_name = "", email = "" } = userPublicData ?? {};
+  const initials = `${first_name.charAt(0)}${last_name.charAt(0)}`;
 
   const handleLogOut = () => {
     logOut();
@@ -63,7 +63,7 @@ export function NavUser() {
                 <Avatar className="h-8 w-8 rounded-lg grayscale">
                   <AvatarImage
                     src={"https://github.com/mbartolas7.png"}
-                    alt={`${firstname} + ${lastname}`}
+                    alt={`${first_name} + ${last_name}`}
                   />
                   <AvatarFallback className="rounded-lg">
                     {initials}
@@ -71,7 +71,7 @@ export function NavUser() {
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">
-                    {firstname} {lastname}
+                    {first_name} {last_name}
                   </span>
                   <span className="text-muted-foreground truncate text-xs">
                     {email}
@@ -91,7 +91,7 @@ export function NavUser() {
                   <Avatar className="h-8 w-8 rounded-lg">
                     <AvatarImage
                       src={"https://github.com/mbartolas7.png"}
-                      alt={`${firstname} + ${lastname}`}
+                      alt={`${first_name} + ${last_name}`}
                     />
                     <AvatarFallback className="rounded-lg">
                       {initials}
@@ -99,7 +99,7 @@ export function NavUser() {
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-medium">
-                      {firstname} {lastname}
+                      {first_name} {last_name}
                     </span>
                     <span className="text-muted-foreground truncate text-xs">
                       {email}
@@ -115,10 +115,6 @@ export function NavUser() {
                     Compte
                   </Link>
                 </DropdownMenuItem>
-                {/* <DropdownMenuItem>
-                <IconNotification />
-                Notifications
-              </DropdownMenuItem> */}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogOut} variant="destructive">

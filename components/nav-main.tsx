@@ -55,13 +55,14 @@ export function NavMain() {
   }
 
   const { userPublicData } = context;
+  const { status } = userPublicData || {};
 
   useEffect(() => {
     handleGetNavPages();
   }, []);
 
   const handleGetNavPages = async () => {
-    if (userPublicData?.status !== "student") {
+    if (status !== "student") {
       // If local status is different than students, get the pages from server action (to be sure of the user status)
       const pages: NavPage[] = await getMenuPages();
 
@@ -104,26 +105,30 @@ export function NavMain() {
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
-          <Separator className="my-3" />
-          {navPages2.map((item) => (
-            <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton
-                asChild
-                tooltip={item.title}
-                isActive={pathname == item.url}
-                size="custom"
-              >
-                <Link className="font-medium" href={item.url}>
-                  {item.icon &&
-                    (() => {
-                      const Icon = icons[item.icon as keyof typeof icons];
-                      return Icon ? <Icon className="size-5" /> : null;
-                    })()}
-                  <span>{item.title}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
+          {status == "manager" && (
+            <>
+              <Separator className="my-3" />
+              {navPages2.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    tooltip={item.title}
+                    isActive={pathname == item.url}
+                    size="custom"
+                  >
+                    <Link className="font-medium" href={item.url}>
+                      {item.icon &&
+                        (() => {
+                          const Icon = icons[item.icon as keyof typeof icons];
+                          return Icon ? <Icon className="size-5" /> : null;
+                        })()}
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </>
+          )}
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
