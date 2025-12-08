@@ -9,7 +9,6 @@ import {
 import { Loan } from "@/lib/types";
 import { useContext } from "react";
 import { UserPublicDataContext } from "@/app/providers";
-import { loans } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
 
 import moment from "moment";
@@ -24,6 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { downloadCsv, handleAddToClipboard } from "@/lib/utils";
 
 export function DataTable({ data }: { data: Loan[] }) {
   const userPublicDataContext = useContext(UserPublicDataContext);
@@ -34,6 +34,10 @@ export function DataTable({ data }: { data: Loan[] }) {
 
   const { status } = userPublicData ?? {};
 
+  const handleSeeAllProducts = (id: number) => {
+    window.open(`/emprunts/${id}`, "_blank");
+  };
+
   return (
     <div className="overflow-hidden rounded-md border px-5">
       <Table>
@@ -42,8 +46,9 @@ export function DataTable({ data }: { data: Loan[] }) {
             <TableHead>Projet</TableHead>
             <TableHead>Cours</TableHead>
             <TableHead>Statut</TableHead>
-            <TableHead>Date d'Envoi</TableHead>
-            <TableHead>Échéance</TableHead>
+            <TableHead>Date de Création</TableHead>
+            <TableHead>Date de Début</TableHead>
+            <TableHead>Date de Fin</TableHead>
             <TableHead>Éléments</TableHead>
             <TableHead className="text-right"></TableHead>
           </TableRow>
@@ -51,25 +56,36 @@ export function DataTable({ data }: { data: Loan[] }) {
         <TableBody>
           {data.map((loan, index) => {
             const {
-              project,
-              course,
+              project_title,
+              course_name,
               status: loanStatus,
-              sendingDate,
-              returnDate,
+              start_date,
+              end_date,
+              creation_date,
               id,
-              productsLength,
+              items_quantity,
             } = loan;
 
             return (
               <TableRow key={index}>
-                <TableCell className="font-medium">{project}</TableCell>
-                <TableCell className="font-medium">{course}</TableCell>
+                <TableCell className="font-medium">{project_title}</TableCell>
+                <TableCell className="font-medium">{course_name}</TableCell>
                 <TableCell>
                   <Badge variant="secondary">{loanStatus}</Badge>
                 </TableCell>
-                <TableCell>{moment(sendingDate).format("L")}</TableCell>
-                <TableCell>{moment(returnDate).format("L")}</TableCell>
-                <TableCell className="font-medium">{productsLength}</TableCell>
+                {/* Date de création */}
+                <TableCell>
+                  {creation_date ? moment(creation_date).format("L") : "-"}
+                </TableCell>
+                {/* Date de début */}
+                <TableCell>
+                  {start_date ? moment(start_date).format("L") : "-"}
+                </TableCell>
+                {/* Date de fin */}
+                <TableCell>
+                  {end_date ? moment(end_date).format("L") : "-"}
+                </TableCell>
+                <TableCell className="font-medium">{items_quantity}</TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu modal={false}>
                     <DropdownMenuTrigger asChild>
@@ -91,20 +107,30 @@ export function DataTable({ data }: { data: Loan[] }) {
                       {status == "manager" && (
                         <>
                           <DropdownMenuGroup>
-                            <DropdownMenuItem onSelect={() => null}>
+                            <DropdownMenuItem
+                              onSelect={async () =>
+                                await handleAddToClipboard(id.toString())
+                              }
+                            >
                               Copier l'Identifiant de l'Emprunt
                             </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => null}>
+                            <DropdownMenuItem
+                              onSelect={() => alert("not implemented")}
+                            >
                               Copier l'Identifiant du Chef de Projet
                             </DropdownMenuItem>
                           </DropdownMenuGroup>
                           <DropdownMenuSeparator />
 
                           <DropdownMenuGroup>
-                            <DropdownMenuItem onSelect={() => null}>
+                            <DropdownMenuItem
+                              onSelect={() => alert("not implemented")}
+                            >
                               Envoyer un Mail au Demandeur
                             </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => null}>
+                            <DropdownMenuItem
+                              onSelect={() => alert("not implemented")}
+                            >
                               Envoyer un Mail au Chef de Projet
                             </DropdownMenuItem>
                           </DropdownMenuGroup>
@@ -112,10 +138,14 @@ export function DataTable({ data }: { data: Loan[] }) {
                         </>
                       )}
                       <DropdownMenuGroup>
-                        <DropdownMenuItem onSelect={() => null}>
+                        <DropdownMenuItem
+                          onSelect={() => handleSeeAllProducts(id)}
+                        >
                           Voir les Produits Associés
                         </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => null}>
+                        <DropdownMenuItem
+                          onSelect={() => downloadCsv([loan], "loan_" + id)}
+                        >
                           Exporter au Format .csv
                         </DropdownMenuItem>
                       </DropdownMenuGroup>

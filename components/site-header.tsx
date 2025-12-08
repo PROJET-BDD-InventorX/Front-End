@@ -14,13 +14,31 @@ import { Button } from "./ui/button";
 import { MoreVerticalIcon } from "lucide-react";
 
 export function SiteHeader({
+  rightCorner,
   dropdownMenuContent,
 }: {
+  rightCorner?: React.ReactNode;
   dropdownMenuContent?: React.ReactNode;
 }) {
   const pathname = usePathname();
 
-  const title = pathnames.find((item) => item.path === pathname)?.title;
+  let title: string | undefined;
+
+  // Try to find exact match
+  let pathItem = pathnames.find((item) => item.path === pathname);
+
+  // If no exact match, try to match dynamic routes
+  if (!pathItem) {
+    // Check if pathname matches /emprunts/[id] pattern
+    const empruntMatch = pathname.match(/^\/emprunts\/(\d+)$/);
+    if (empruntMatch) {
+      const id = empruntMatch[1];
+      const baseItem = pathnames.find((item) => item.path === "/emprunts/[id]");
+      title = baseItem?.title.replace("[id]", id);
+    }
+  } else {
+    title = pathItem.title;
+  }
 
   return (
     <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
@@ -32,6 +50,7 @@ export function SiteHeader({
         />
         <h1 className="text-base font-medium">{title}</h1>
       </div>
+      {rightCorner && <div className="mx-4">{rightCorner}</div>}
       {dropdownMenuContent && (
         <div className="mx-4">
           <DropdownMenu modal={false}>

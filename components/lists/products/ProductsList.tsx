@@ -36,6 +36,7 @@ import { MoreVerticalIcon } from "lucide-react";
 import { useContext, useState, useEffect, use } from "react";
 import { Separator } from "@/components/ui/separator";
 import { Product } from "@/lib/types";
+import { downloadCsv, handleAddToClipboard } from "@/lib/utils";
 
 type Filters = {
   query?: string;
@@ -100,13 +101,9 @@ export default function ProductsList({
   };
 
   const handleCopyID = (id: number) => {
-    navigator.clipboard.writeText(id.toString()).then(() => {
+    handleAddToClipboard(id.toString()).then(() => {
       setShowAlertDialog(true);
     });
-  };
-
-  const handleExportCSV = (id: number) => {
-    alert("Export to CSV functionality to be implemented.");
   };
 
   return (
@@ -262,7 +259,11 @@ export default function ProductsList({
                         <DropdownMenuItem onSelect={() => handleCopyID(id)}>
                           Copier l'Identifiant
                         </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => handleExportCSV(id)}>
+                        <DropdownMenuItem
+                          onSelect={() =>
+                            downloadCsv([product], "product_" + id)
+                          }
+                        >
                           Exporter au Format .csv
                         </DropdownMenuItem>
                       </DropdownMenuGroup>

@@ -1,16 +1,3 @@
-// export type UserPublicData = {
-//   email: string;
-//   id: number;
-//   firstname: string;
-//   lastname: string;
-//   status: "student" | "manager";
-//   projects?: number | null;
-//   /** nombre de demandes d'emprunt validées */
-//   validatedLoans?: number | null;
-//   /** nombre de demandes d'emprunt refusées */
-//   refusedLoans?: number | null;
-// };
-
 export type User = {
   email: string;
   id: number;
@@ -22,6 +9,11 @@ export type User = {
   accepted_requests?: number | null;
   /** nombre de demandes d'emprunt refusées */
   refused_requests?: number | null;
+};
+
+export type Course = {
+  name: string;
+  id: number;
 };
 
 export type NavPage = {
@@ -44,6 +36,8 @@ export type Product = {
   damaged_items?: number;
   borrowed_items?: number;
   id: number;
+
+  quantity?: number;
 };
 
 export type Category = {
@@ -63,14 +57,27 @@ export type Project = {
 };
 
 export type Loan = {
-  // products: number[];
-  productsLength: number;
-  userID: number;
-  projectManagerID: number;
-  sendingDate: Date;
-  returnDate: Date | null;
   id: number;
-  project: string;
-  course: string;
-  status: "En attente" | "Validé" | "Refusé" | "Retourné";
+  student_id: number;
+  project_id: number;
+  start_date: Date;
+  end_date: Date;
+  // items: {
+  //   id: number;
+  //   quantity: number;
+  // }[];
+  items: Product[];
+
+  course_name: string;
+  project_title: string;
+  creation_date: Date;
+
+  items_quantity: number;
+
+  // products: number[];
+  // productsLength: number;
+  // projectManagerID: number;
+  // sendingDate: Date;
+  // returnDate: Date | null;
+  status: "pending" | "done";
 };

@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { fetchJsonWithErrorDetail } from "../utils";
 
 export const signIn = async ({
   email,
@@ -18,7 +19,7 @@ export const signIn = async ({
     throw new Error("Invalid email format");
   }
 
-  const loginRes = await fetch(
+  const loginFetch = fetchJsonWithErrorDetail(
     `${process.env.NEXT_PUBLIC_BASE_ROUTE}/users/sign_in`,
     {
       method: "POST",
@@ -29,12 +30,10 @@ export const signIn = async ({
     }
   );
 
-  const data = await loginRes.json();
-
-  console.log("data in server action : ", data);
+  const [loginRes] = await Promise.all([loginFetch]);
 
   if (loginRes.ok) {
-    const { access_token, ...userData } = data;
+    const { access_token, ...userData } = loginRes.data;
 
     console.log("USER DATA IN SERVER ACTION : ", userData);
 
@@ -55,7 +54,7 @@ export const signIn = async ({
     }
   } else {
     // Not equal => throw an error
-    throw new Error(data.detail || "Credentials don't match!");
+    throw new Error(loginRes.errorDetail || "Credentials don't match!");
   }
 };
 
@@ -72,5 +71,47 @@ export const signOut = async () => {
     return "Logged out successfully";
   } catch (err: unknown) {
     throw new Error(err instanceof Error ? err.message : "Unknown error");
+  }
+};
+
+export const getUserData = async () => {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("auth_token")?.value;
+
+  console.log("Getting user from cookie...");
+
+  if (!token) {
+    console.log("No token has been found");
+    return null;
+  } else {
+    console.log("Token found : ", token);
+
+    const userFetch = fetchJsonWithErrorDetail(
+      `${process.env.NEXT_PUBLIC_BASE_ROUTE}/users/me`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        // next: { revalidate: 60 },
+      }
+    );
+
+    const [userRes] = await Promise.all([userFetch]);
+
+    if (!userRes.ok) {
+      console.log(
+        "Failed to fetch user data : ",
+        userRes.errorDetail || "Unknown error"
+      );
+      return null;
+    }
+
+    const { data: userData } = userRes;
+
+    console.log("userData from django : ", userData);
+
+    return userData;
   }
 };

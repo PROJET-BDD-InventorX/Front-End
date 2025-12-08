@@ -5,7 +5,7 @@ import ProductsList from "@/components/lists/products/ProductsList";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { IconColorPicker, IconSend, IconX } from "@tabler/icons-react";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   CurrentProjectIDContext,
@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Category, Product } from "@/lib/types";
 import Link from "next/link";
+import { downloadCsv } from "@/lib/utils";
 
 type Data = {
   products: Product[];
@@ -79,7 +80,6 @@ export default function Page({ data }: { data: Data }) {
   const { userPublicData } = userPublicDataContext;
   const { currentProjectID } = currentProjectIDContext;
   const { selectedProducts, setSelectedProducts } = selectedProductsContext;
-  const router = useRouter();
 
   const { status } = userPublicData ?? {};
 
@@ -89,12 +89,6 @@ export default function Page({ data }: { data: Data }) {
     }
     setSelectionMode((prev) => !prev);
   };
-
-  // const handleNavigateToSendRequest = () => {
-  //   const idsParam = selectedProducts.map((p) => p.id).join(",");
-  //   const url = `/equipements/envoi-de-la-demande?ids=${idsParam}&project=${currentProjectID}`;
-  //   window.open(url, "_blank");
-  // };
 
   return (
     <>
@@ -106,7 +100,9 @@ export default function Page({ data }: { data: Data }) {
                 Actions sur les Équipements
               </DropdownMenuLabel>
               <DropdownMenuGroup>
-                <DropdownMenuItem onSelect={() => null}>
+                <DropdownMenuItem
+                  onSelect={() => downloadCsv(data.products, "products")}
+                >
                   Exporter au Format .csv
                 </DropdownMenuItem>
               </DropdownMenuGroup>
@@ -149,8 +145,11 @@ export default function Page({ data }: { data: Data }) {
                   />
                 </div>
 
+                {/* On filtre localement les objets dispo. ou non */}
                 <ProductsList
-                  products={data.products}
+                  products={data.products.filter((product) =>
+                    status === "manager" ? true : product.available_items
+                  )}
                   selectionMode={selectionMode}
                   filters={{
                     query: searchQuery,
@@ -198,8 +197,8 @@ export default function Page({ data }: { data: Data }) {
                 {selectionMode ? (
                   <>
                     <Button variant={"noAction"} size={"sm"}>
-                      {selectedProducts ? selectedProducts.length : 0} éléments
-                      sélectionnés
+                      {selectedProducts.length ?? 0} élément
+                      {(selectedProducts.length ?? 0) !== 1 && "s"} sélectionnés
                     </Button>
                     <Button
                       onClick={toggleSelectionMode}

@@ -1,4 +1,4 @@
-import { Product, Project, Loan, User } from "./types";
+import { Project, Loan, User } from "./types";
 
 export const pathnames = [
   {
@@ -20,6 +20,14 @@ export const pathnames = [
   {
     title: "Équipements / Envoi de la demande",
     path: "/equipements/envoi-de-la-demande",
+  },
+  {
+    title: "Équipements / Demande envoyée",
+    path: "/equipements/demande-envoyee",
+  },
+  {
+    title: "Emprunts / Détails de l'emprunt [id]",
+    path: "/emprunts/[id]",
   },
   { title: "Compte", path: "/compte" },
   { title: "Responsables", path: "/responsables" },

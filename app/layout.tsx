@@ -5,8 +5,8 @@ import "./globals.css";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import Providers from "./providers";
-import { getUserFromCookie } from "@/components/login/actions";
 import { LoginGate } from "@/components/login/LoginGate";
+import { getUserData } from "@/lib/django/users";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,7 +28,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const user = await getUserFromCookie();
+  const user = await getUserData();
 
   return (
     <html lang="fr">

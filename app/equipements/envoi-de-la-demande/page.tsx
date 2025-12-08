@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import moment from "moment";
 import TextError from "@/components/info/TextError";
+import { createLoan } from "@/lib/django/loans";
 
 export default function Page() {
   const userPublicDataContext = useContext(UserPublicDataContext);
@@ -81,9 +82,13 @@ export default function Page() {
   const [loadingProject, setLoadingProject] = useState<boolean>(true);
   const [loadingProducts, setLoadingProducts] = useState<boolean>(true);
 
-  useEffect(() => {
-    getProjectData();
+  const [wishedStartDate, setWishedStartDate] = useState<Date | null>(
+    new Date()
+  );
+  const [wishedEndDate, setWishedEndDate] = useState<Date | null>(null);
 
+  useEffect(() => {
+    // Get products
     fetch(`/api/items?ids=${selectedProducts.map((p) => p.id).join(",")}`)
       .then((res) => res.json())
       .then((data) => {
@@ -93,15 +98,27 @@ export default function Page() {
   }, []);
 
   useEffect(() => {
+    // When current project ID changes, fetch new project data
     setLoadingProject(true);
     getProjectData();
   }, [currentProjectID]);
 
+  useEffect(() => {
+    // When selected products change, check if empty
+    if (selectedProducts.length === 0) {
+      router.replace("/equipements"); // Si le selectedProducts est mis à vide dans une autre fenêtre, on redirige l'utilisateur (sinon on a une liste de tous les produits de la db)
+    }
+  }, [selectedProducts]);
+
   const getProjectData = () => {
+    // Get project data
     fetch("/api/projects/" + currentProjectID)
       .then((res) => res.json())
-      .then((data) => {
+      .then((data: Project) => {
         setProject(data);
+        if (data.end_date) {
+          setWishedEndDate(new Date(data.end_date));
+        }
         setLoadingProject(false);
       });
   };
@@ -114,6 +131,20 @@ export default function Page() {
     setSelectedProducts([]);
 
     router.replace("/equipements"); // route de fallback si pas d'historique
+  };
+
+  const handleSendRequest = () => {
+    createLoan({
+      project: currentProjectID!,
+      selectedProducts,
+      wished_start_date: wishedStartDate ?? new Date(),
+      wished_end_date: wishedEndDate ?? project?.end_date ?? new Date(),
+    })
+      .then((res) => console.log(res))
+      .then(() => {
+        router.replace("/equipements/demande-envoyee");
+      })
+      .catch((err) => alert(err));
   };
 
   if (status == undefined)
@@ -156,16 +187,60 @@ export default function Page() {
               {currentProjectID && (
                 <Card className="@container/card">
                   <CardHeader>
-                    <CardTitle>Échéance</CardTitle>
+                    <CardTitle>Dates</CardTitle>
                   </CardHeader>
                   <CardContent>
                     {loadingProject ? (
                       <Spinner className="mx-auto" />
                     ) : (
-                      <p className="text-muted-foreground">
-                        À rendre pour le {moment(project?.end_date).format("L")}{" "}
-                        au plus tard
-                      </p>
+                      <div className="flex flex-col gap-3">
+                        <div className="flex items-center gap-2">
+                          <label
+                            htmlFor="wishedStartDate"
+                            className="text-sm font-medium min-w-fit"
+                          >
+                            Date de début :
+                          </label>
+                          <input
+                            id="wishedStartDate"
+                            type="date"
+                            value={
+                              wishedStartDate
+                                ? moment(wishedStartDate).format("YYYY-MM-DD")
+                                : ""
+                            }
+                            onChange={(e) =>
+                              setWishedStartDate(
+                                e.target.value ? new Date(e.target.value) : null
+                              )
+                            }
+                            className="px-1.5 py-0.5 border rounded-md"
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <label
+                            htmlFor="wishedEndDate"
+                            className="text-sm font-medium min-w-fit"
+                          >
+                            Date de fin :
+                          </label>
+                          <input
+                            id="wishedEndDate"
+                            type="date"
+                            value={
+                              wishedEndDate
+                                ? moment(wishedEndDate).format("YYYY-MM-DD")
+                                : ""
+                            }
+                            onChange={(e) =>
+                              setWishedEndDate(
+                                e.target.value ? new Date(e.target.value) : null
+                              )
+                            }
+                            className="px-1.5 py-0.5 border rounded-md"
+                          />
+                        </div>
+                      </div>
                     )}
                   </CardContent>
                 </Card>
@@ -174,7 +249,9 @@ export default function Page() {
 
             <div>
               <CardTitle className="mb-2">
-                {selectedProducts.length ?? 0} produits sélectionnés
+                {selectedProducts.length ?? 0} produit
+                {(selectedProducts.length ?? 0) !== 1 && "s"} sélectionné
+                {(selectedProducts.length ?? 0) !== 1 && "s"}
               </CardTitle>
               {loadingProducts ? (
                 <Spinner className="my-10 mx-auto" />
@@ -201,6 +278,7 @@ export default function Page() {
             <Button
               disabled={selectedProducts.length <= 0 || !currentProjectID}
               className="text-md"
+              onClick={handleSendRequest}
             >
               <IconSend className="size-5" />
               Envoyer

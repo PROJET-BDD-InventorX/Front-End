@@ -35,13 +35,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { MoreVerticalIcon } from "lucide-react";
+import { handleAddToClipboard } from "@/lib/utils";
 
 export function DataTable({ data }: { data: Project[] }) {
   const handleSendEmailToTeamLeader = (team_leader_id: number) => {};
-
-  const handleCopyID = (id: number) => {
-    navigator.clipboard.writeText(id.toString());
-  };
 
   const handleSeeStudentsList = (project_id: number) => {};
 
@@ -126,7 +123,9 @@ export function DataTable({ data }: { data: Project[] }) {
                         >
                           Envoyer un mail au chef du groupe
                         </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => handleCopyID(id)}>
+                        <DropdownMenuItem
+                          onSelect={() => handleAddToClipboard(id.toString())}
+                        >
                           Copier l'identifiant
                         </DropdownMenuItem>
                       </DropdownMenuGroup>

@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      next: { revalidate: 60 },
+      // next: { revalidate: 60 },
     }
   );
 

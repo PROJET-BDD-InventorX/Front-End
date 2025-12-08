@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  logging: {
+    fetches: {
+      fullUrl: true, // optionnel, pour voir l’URL complète
+    },
+  },
 };
 
 export default nextConfig;

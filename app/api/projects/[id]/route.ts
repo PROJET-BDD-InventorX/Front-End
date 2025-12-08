@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import type { Project } from "@/lib/types";
 
@@ -9,7 +9,7 @@ export async function GET(
   const cookieStore = await cookies();
   const token = cookieStore.get("auth_token")?.value;
 
-  const { id } = params; // project_id
+  const { id } = await params; // project_id
 
   const projectsRes = await fetch(
     `${process.env.NEXT_PUBLIC_BASE_ROUTE}/projects/${id}/`,
@@ -19,7 +19,7 @@ export async function GET(
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      next: { revalidate: 60 },
+      // next: { revalidate: 60 },
     }
   );
 
@@ -29,7 +29,6 @@ export async function GET(
   }
 
   const projectsData = (await projectsRes.json()) as Project[];
-  console.log(projectsData);
 
   return NextResponse.json<Project[]>(projectsData, { status: 200 });
 }

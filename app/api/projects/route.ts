@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import type { Project } from "@/lib/types";
 
@@ -14,7 +14,7 @@ export async function GET() {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      next: { revalidate: 60 },
+      // next: { revalidate: 60 },
     }
   );
 
