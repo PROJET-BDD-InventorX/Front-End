@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import type { Project } from "@/lib/types";
 
@@ -19,7 +19,7 @@ export async function GET() {
   );
 
   if (!projectsRes.ok) {
-    console.warn("Failed to fetch products data with token");
+    console.warn("Failed to fetch projects data with token");
     return NextResponse.json<Project[]>([], { status: 200 });
   }
 

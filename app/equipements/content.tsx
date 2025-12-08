@@ -23,6 +23,7 @@ import {
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import { Category, Product } from "@/lib/types";
+import Link from "next/link";
 
 type Data = {
   products: Product[];
@@ -89,11 +90,11 @@ export default function Page({ data }: { data: Data }) {
     setSelectionMode((prev) => !prev);
   };
 
-  const handleNavigateToSendRequest = () => {
-    const idsParam = selectedProducts.map((p) => p.id).join(",");
-    const url = `/equipements/envoi-de-la-demande?ids=${idsParam}&project=${currentProjectID}`;
-    window.open(url, "_blank");
-  };
+  // const handleNavigateToSendRequest = () => {
+  //   const idsParam = selectedProducts.map((p) => p.id).join(",");
+  //   const url = `/equipements/envoi-de-la-demande?ids=${idsParam}&project=${currentProjectID}`;
+  //   window.open(url, "_blank");
+  // };
 
   return (
     <>
@@ -196,9 +197,6 @@ export default function Page({ data }: { data: Data }) {
               <div className="flex gap-5 bottom-15 fixed items-center">
                 {selectionMode ? (
                   <>
-                    {/* <Badge variant={"default"} className="">
-                    {selectedItems.length} éléments sélectionnés
-                  </Badge> */}
                     <Button variant={"noAction"} size={"sm"}>
                       {selectedProducts ? selectedProducts.length : 0} éléments
                       sélectionnés
@@ -212,24 +210,11 @@ export default function Page({ data }: { data: Data }) {
                       Annuler
                     </Button>
                     {selectedProducts && selectedProducts.length > 0 && (
-                      <Button
-                        variant="outline"
-                        className="text-md"
-                        onClick={handleNavigateToSendRequest}
-                      >
-                        {/* <a
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          href={"/equipements/envoi-de-la-demande"}
-                          onClick={() => {
-                            setSelectionMode(false);
-                          }}
-                        >
+                      <Button asChild variant="outline" className="text-md">
+                        <Link href="/equipements/envoi-de-la-demande">
                           <IconSend className="size-5" />
                           Demander
-                        </a> */}
-                        <IconSend className="size-5" />
-                        Demander
+                        </Link>
                       </Button>
                     )}
                   </>
@@ -239,7 +224,6 @@ export default function Page({ data }: { data: Data }) {
                       onClick={toggleSelectionMode}
                       variant="default"
                       className="text-md"
-                      // size="lg"
                     >
                       <IconColorPicker className="size-5" />
                       Sélectionner

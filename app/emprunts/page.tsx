@@ -20,6 +20,8 @@ export default async function Page() {
   });
   const loans = await loansRes.json();
 
+  console.log(loans);
+
   if (!loansRes.ok) {
     return (
       <MainContainer>

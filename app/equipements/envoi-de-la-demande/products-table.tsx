@@ -1,17 +1,7 @@
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableFooter,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -22,38 +12,22 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { IconPhoto, IconX } from "@tabler/icons-react";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import { SelectedProductsContext } from "@/app/providers";
 
 import { Product } from "@/lib/types";
 
-export function DataTable() {
-  const [data, setData] = useState<Product[]>([]);
+// On stocke les id et les quantités des produits sélectionnés dans le contexte
+// Par contre, on affiche les données complètes des produits passées en props, que l'on envoie dans un state afin de modifier l'affichage au besoin
+
+export function DataTable({ data: baseData }: { data: Product[] }) {
+  const [data, setData] = useState<Product[]>(baseData);
 
   const selectedProductsContext = useContext(SelectedProductsContext);
 
   if (!selectedProductsContext) return null;
 
   const { selectedProducts, setSelectedProducts } = selectedProductsContext;
-
-  useEffect(() => {
-    if (selectedProducts.length === 0) return;
-
-    // GET DATA OF PRODUCTS BY GIVING ALL THE IDS
-    // fetch("/api/products/by-ids", {
-    //   method: "POST",
-    //   body: JSON.stringify({ ids: selectedProducts }),
-    // })
-    //   .then((res) => res.json())
-    //   .then(setData);
-
-    setData(
-      //   products.filter((product) => selectedProducts.includes(product.id))
-      products.filter((productA) =>
-        selectedProducts.some((productB) => productB.id === productA.id)
-      )
-    );
-  }, [selectedProducts]);
 
   const handleRemoveItemFromList = (id: number) => {
     setSelectedProducts((prev) =>
@@ -80,7 +54,7 @@ export function DataTable() {
       <Table>
         <TableBody>
           {data.map((product, index) => {
-            const { name, description, category, id } = product;
+            const { name, description, category_name, id } = product;
             const quantity = selectedProducts.find(
               (productB) => productB.id == product.id
             )?.quantity;
@@ -99,7 +73,7 @@ export function DataTable() {
                   </p>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="secondary">{category}</Badge>
+                  <Badge variant="secondary">{category_name}</Badge>
                 </TableCell>
                 {/* <TableCell>Quantité : {quantity}</TableCell> */}
                 <TableCell>
