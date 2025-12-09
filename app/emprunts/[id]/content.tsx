@@ -13,17 +13,20 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
-import { Loan } from "@/lib/types";
+import { Loan, Project } from "@/lib/types";
 import moment from "moment";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import BackButton from "@/components/backButton";
+import { loanLabelFormatter } from "@/lib/utils";
 
 type Data = {
   loan: Loan;
+  project: Project;
 };
 
 export default function Page({ data }: { data: Data }) {
-  const { loan } = data;
+  const { loan, project } = data;
 
   const userPublicDataContext = useContext(UserPublicDataContext);
 
@@ -57,11 +60,6 @@ export default function Page({ data }: { data: Data }) {
 
   const { status: userStatus } = userPublicData ?? {};
 
-  const textInfoText =
-    userStatus == "student"
-      ? "En tant qu'étudiant, vous pouvez voir ici la liste de vos emprunts en cours et passés. Vous pouvez également gérer vos demandes d'emprunt et consulter les détails de chaque emprunt."
-      : "En tant que responsable, vous pouvez voir ici tous les emprunts effectués par les étudiants. Pour approuver ou refuser les demandes, veuillez vous diriger vers la page Demandes du menu.";
-
   const {
     project_title,
     course_name,
@@ -73,12 +71,19 @@ export default function Page({ data }: { data: Data }) {
     student_id,
   } = loan;
 
+  const { team_leader_id, description } = project;
+
   return (
     <>
-      <SiteHeader rightCorner={<Badge variant={"default"}>{status}</Badge>} />
+      <SiteHeader
+        rightCorner={
+          <Badge variant={"default"}>{loanLabelFormatter(status)}</Badge>
+        }
+      />
       <div className="flex flex-1 flex-col">
         <div className="@container/main flex flex-1 flex-col gap-2">
           <div className="dashboard-x-padding flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+            <BackButton />
             <SectionCards>
               <Card className="@container/card">
                 <CardHeader>
@@ -88,7 +93,9 @@ export default function Page({ data }: { data: Data }) {
                   <ul>
                     <li>
                       <span className="font-medium">Statut :</span>{" "}
-                      <span className="text-muted-foreground">{status}</span>
+                      <span className="text-muted-foreground">
+                        {loanLabelFormatter(status)}
+                      </span>
                     </li>
                     {/* <li>
                       <span className="font-medium">Nombre d'articles :</span>{" "}
@@ -105,7 +112,7 @@ export default function Page({ data }: { data: Data }) {
                     <li>
                       <span className="font-medium">Chef de projet :</span>{" "}
                       <span className="text-muted-foreground">
-                        {items_quantity}
+                        {team_leader_id}
                       </span>
                     </li>
                   </ul>
@@ -119,6 +126,7 @@ export default function Page({ data }: { data: Data }) {
                   <p className="text-muted-foreground">
                     {project_title} pour le cours de {course_name}
                   </p>
+                  <p className="text-muted-foreground">{description}</p>
                 </CardContent>
               </Card>
               <Card className="@container/card">

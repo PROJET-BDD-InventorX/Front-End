@@ -1,19 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogDestructive,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { IconPhoto, IconX } from "@tabler/icons-react";
-import { useContext, useEffect, useState } from "react";
-import { SelectedProductsContext } from "@/app/providers";
+import { IconPhoto } from "@tabler/icons-react";
 
 import { Product } from "@/lib/types";
 
@@ -21,10 +8,6 @@ import { Product } from "@/lib/types";
 // Par contre, on affiche les données complètes des produits passées en props, que l'on envoie dans un state afin de modifier l'affichage au besoin
 
 export function DataTable({ data }: { data: Product[] }) {
-  useEffect(() => {
-    console.log("data client", data);
-  }, []);
-
   return (
     <div className="overflow-hidden rounded-md border px-5">
       <Table>
@@ -50,19 +33,7 @@ export function DataTable({ data }: { data: Product[] }) {
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    <label
-                      htmlFor={`quantity-${id}`}
-                      className="text-sm text-muted-foreground"
-                    >
-                      Qté :
-                    </label>
-                    <input
-                      id={`quantity-${id}`}
-                      type="number"
-                      min={1}
-                      className="w-16 border rounded px-2 py-1 text-center"
-                      value={quantity ?? 1}
-                    />
+                    Qté : {quantity}
                   </div>
                 </TableCell>
               </TableRow>

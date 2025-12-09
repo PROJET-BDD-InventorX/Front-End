@@ -30,10 +30,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Spinner } from "@/components/ui/spinner";
 import { IconCheck } from "@tabler/icons-react";
 import { MoreVerticalIcon } from "lucide-react";
-import { useContext, useState, useEffect, use } from "react";
+import { useContext, useState, useEffect } from "react";
 import { Separator } from "@/components/ui/separator";
 import { Product } from "@/lib/types";
 import { downloadCsv, handleAddToClipboard } from "@/lib/utils";
@@ -108,7 +107,7 @@ export default function ProductsList({
 
   return (
     <>
-      <ItemGroup className="grid grid-cols-3 lg:grid-cols-4 gap-4 w-full">
+      <ItemGroup className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 w-full">
         {displayedProducts.map((product, index) => {
           const isActive = selectedProducts.some(
             (productB) => productB.id === product.id
@@ -264,7 +263,7 @@ export default function ProductsList({
                             downloadCsv([product], "product_" + id)
                           }
                         >
-                          Exporter au Format .csv
+                          Exporter au format .csv
                         </DropdownMenuItem>
                       </DropdownMenuGroup>
                     </DropdownMenuContent>
@@ -276,6 +275,7 @@ export default function ProductsList({
         })}
       </ItemGroup>
 
+      {/* ID alert dialog */}
       <AlertDialog open={showAlertDialog} onOpenChange={setShowAlertDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>

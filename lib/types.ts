@@ -56,6 +56,8 @@ export type Project = {
   team_leader_id: number;
 };
 
+export type LoanStatus = "pending" | "done";
+
 export type Loan = {
   id: number;
   student_id: number;
@@ -79,5 +81,5 @@ export type Loan = {
   // projectManagerID: number;
   // sendingDate: Date;
   // returnDate: Date | null;
-  status: "pending" | "done";
+  status: LoanStatus;
 };

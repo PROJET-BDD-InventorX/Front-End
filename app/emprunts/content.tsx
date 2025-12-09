@@ -14,6 +14,7 @@ import {
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import { Loan } from "@/lib/types";
+import { downloadCsv, handleAddToClipboard } from "@/lib/utils";
 
 type Data = {
   loans: Loan[];
@@ -71,8 +72,8 @@ export default function Page({ data }: { data: Data }) {
                 Actions sur les Emprunts
               </DropdownMenuLabel>
               <DropdownMenuGroup>
-                <DropdownMenuItem onSelect={() => null}>
-                  Exporter au Format .csv
+                <DropdownMenuItem onSelect={() => downloadCsv(loans, "loans")}>
+                  Exporter au format .csv
                 </DropdownMenuItem>
               </DropdownMenuGroup>
             </>

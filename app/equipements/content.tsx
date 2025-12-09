@@ -103,7 +103,7 @@ export default function Page({ data }: { data: Data }) {
                 <DropdownMenuItem
                   onSelect={() => downloadCsv(data.products, "products")}
                 >
-                  Exporter au Format .csv
+                  Exporter au format .csv
                 </DropdownMenuItem>
               </DropdownMenuGroup>
             </>
@@ -116,7 +116,7 @@ export default function Page({ data }: { data: Data }) {
             {status == "manager" || currentProjectID ? (
               <>
                 {/* Header with search bar and category selector  */}
-                <div className="flex gap-5 w-full">
+                <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-5 w-full">
                   {/* <SearchForm /> */}
                   <div className="flex w-full max-w-sm items-center gap-2 relative">
                     <Input

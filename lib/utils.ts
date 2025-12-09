@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { signOut } from "./django/users";
-import { Loan, Product, Project } from "./types";
+import { Loan, LoanStatus, Product, Project } from "./types";
 import moment from "moment";
 
 export function cn(...inputs: ClassValue[]) {
@@ -29,7 +29,6 @@ export const logOut = async () => {
 };
 
 export const handleAddToClipboard = async (text: string) => {
-  alert("coppppp");
   await navigator.clipboard.writeText(text);
 };
 
@@ -99,3 +98,14 @@ export async function fetchJsonWithErrorDetail(
     };
   }
 }
+
+export const loanLabelFormatter = (status: LoanStatus) => {
+  switch (status) {
+    case "pending":
+      return "En attente";
+    case "done":
+      return "Terminé";
+    default:
+      return status;
+  }
+};

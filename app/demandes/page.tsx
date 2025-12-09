@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { notFound } from "next/navigation";
+import { downloadCsv } from "@/lib/utils";
 
 export default function Page() {
   const userPublicDataContext = useContext(UserPublicDataContext);
@@ -184,7 +185,7 @@ export default function Page() {
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
                           <DropdownMenuItem onSelect={() => null}>
-                            Exporter au Format .csv
+                            Exporter au format .csv
                           </DropdownMenuItem>
                         </DropdownMenuGroup>
                       </DropdownMenuContent>

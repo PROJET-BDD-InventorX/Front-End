@@ -7,7 +7,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Loan } from "@/lib/types";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { UserPublicDataContext } from "@/app/providers";
 import { Badge } from "@/components/ui/badge";
 
@@ -23,7 +23,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { downloadCsv, handleAddToClipboard } from "@/lib/utils";
+import {
+  downloadCsv,
+  handleAddToClipboard,
+  loanLabelFormatter,
+} from "@/lib/utils";
+import { useRouter } from "next/navigation";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export function DataTable({ data }: { data: Loan[] }) {
   const userPublicDataContext = useContext(UserPublicDataContext);
@@ -34,8 +48,25 @@ export function DataTable({ data }: { data: Loan[] }) {
 
   const { status } = userPublicData ?? {};
 
-  const handleSeeAllProducts = (id: number) => {
-    window.open(`/emprunts/${id}`, "_blank");
+  const [showAlertDialog, setShowAlertDialog] = useState<boolean>(false);
+
+  const router = useRouter();
+
+  const handleNavigateToLoanDetails = (
+    id: number,
+    newWindow: boolean = false
+  ) => {
+    if (newWindow) {
+      window.open(`/emprunts/${id}`, "_blank");
+    } else {
+      router.push(`/emprunts/${id}`);
+    }
+  };
+
+  const handleCopyID = (id: number) => {
+    handleAddToClipboard(id.toString()).then(() => {
+      setShowAlertDialog(true);
+    });
   };
 
   return (
@@ -67,11 +98,17 @@ export function DataTable({ data }: { data: Loan[] }) {
             } = loan;
 
             return (
-              <TableRow key={index}>
+              <TableRow
+                key={index}
+                // onClick={() => handleNavigateToLoanDetails(id)}
+                // className="cursor-pointer"
+              >
                 <TableCell className="font-medium">{project_title}</TableCell>
                 <TableCell className="font-medium">{course_name}</TableCell>
                 <TableCell>
-                  <Badge variant="secondary">{loanStatus}</Badge>
+                  <Badge variant="secondary">
+                    {loanLabelFormatter(loanStatus)}
+                  </Badge>
                 </TableCell>
                 {/* Date de création */}
                 <TableCell>
@@ -104,49 +141,63 @@ export function DataTable({ data }: { data: Loan[] }) {
                       <DropdownMenuLabel className="leading-4.5!">
                         Actions sur l'Emprunt
                       </DropdownMenuLabel>
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem
+                          onSelect={() =>
+                            handleNavigateToLoanDetails(id, false)
+                          }
+                        >
+                          Ouvrir
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={() => handleNavigateToLoanDetails(id, true)}
+                        >
+                          Ouvrir dans une nouvelle fenêtre
+                        </DropdownMenuItem>
+                      </DropdownMenuGroup>
+
                       {status == "manager" && (
                         <>
-                          <DropdownMenuGroup>
-                            <DropdownMenuItem
-                              onSelect={async () =>
-                                await handleAddToClipboard(id.toString())
-                              }
-                            >
-                              Copier l'Identifiant de l'Emprunt
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onSelect={() => alert("not implemented")}
-                            >
-                              Copier l'Identifiant du Chef de Projet
-                            </DropdownMenuItem>
-                          </DropdownMenuGroup>
                           <DropdownMenuSeparator />
 
                           <DropdownMenuGroup>
                             <DropdownMenuItem
                               onSelect={() => alert("not implemented")}
                             >
-                              Envoyer un Mail au Demandeur
+                              Envoyer un mail au demandeur
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onSelect={() => alert("not implemented")}
                             >
-                              Envoyer un Mail au Chef de Projet
+                              Envoyer un mail au chef de projet
                             </DropdownMenuItem>
                           </DropdownMenuGroup>
+                          <DropdownMenuSeparator />
+
+                          <DropdownMenuGroup>
+                            <DropdownMenuItem onSelect={() => handleCopyID(id)}>
+                              Copier l'identifiant de l'emprunt
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onSelect={() => alert("not implemented")}
+                            >
+                              Copier l'identifiant du demandeur
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onSelect={() => alert("not implemented")}
+                            >
+                              Copier l'identifiant du chef de projet
+                            </DropdownMenuItem>
+                          </DropdownMenuGroup>
+
                           <DropdownMenuSeparator />
                         </>
                       )}
                       <DropdownMenuGroup>
                         <DropdownMenuItem
-                          onSelect={() => handleSeeAllProducts(id)}
-                        >
-                          Voir les Produits Associés
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
                           onSelect={() => downloadCsv([loan], "loan_" + id)}
                         >
-                          Exporter au Format .csv
+                          Exporter au format .csv
                         </DropdownMenuItem>
                       </DropdownMenuGroup>
                     </DropdownMenuContent>
@@ -157,6 +208,22 @@ export function DataTable({ data }: { data: Loan[] }) {
           })}
         </TableBody>
       </Table>
+
+      {/* ID alert dialog */}
+      <AlertDialog open={showAlertDialog} onOpenChange={setShowAlertDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Identifiant Copié !</AlertDialogTitle>
+            <AlertDialogDescription>
+              Vous pouvez dès maintenant coller l'identifiant où vous le
+              souhaitez.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction>Continuer</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
