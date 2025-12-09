@@ -1,89 +1,49 @@
-"use client";
-
-import { SectionCards } from "@/components/section-cards";
+import { cookies } from "next/headers";
+import Content from "./content";
+import TextError from "@/components/info/TextError";
+import MainContainer from "@/components/MainContainer";
+import { fetchJsonWithErrorDetail } from "@/lib/utils";
 import { SiteHeader } from "@/components/site-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Spinner } from "@/components/ui/spinner";
-import { useContext } from "react";
-import { UserPublicDataContext } from "../providers";
-import TextInfo from "@/components/info/TextInfo";
-import { DataTable } from "./loans-table";
-import {
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-} from "@/components/ui/dropdown-menu";
 
-export default function Page() {
-  const userPublicDataContext = useContext(UserPublicDataContext);
+export default async function Page() {
+  const cookieStore = await cookies();
 
-  if (!userPublicDataContext)
+  const token = cookieStore.get("auth_token")?.value;
+
+  const loansFetch = fetchJsonWithErrorDetail(
+    `${process.env.NEXT_PUBLIC_BASE_ROUTE}/loans`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      // next: {
+      //   revalidate: 60,
+      // },
+    }
+  );
+
+  const [loansRes] = await Promise.all([loansFetch]);
+
+  if (!loansRes.ok) {
     return (
       <>
         <SiteHeader />
-        <div className="flex flex-1 flex-col">
-          <div className="@container/main flex flex-1 flex-col gap-2">
-            <div className="dashboard-x-padding flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-              <Spinner className="self-center" />
-              <SectionCards>
-                <Card className="@container/card">
-                  <CardHeader>
-                    <CardTitle>Page d'Emprunts</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground">
-                      Vous verrez ici vos différents emprunts ou tous les
-                      emprunts effectués pas des étudiants en fonction de votre
-                      rôle.
-                    </p>
-                  </CardContent>
-                </Card>
-              </SectionCards>
-            </div>
-          </div>
-        </div>
+
+        <MainContainer>
+          <TextError
+            text="Impossible de récupérer les équipements pour le moment. Veuillez réessayer plus tard."
+            error={loansRes.errorDetail || "Erreur inconnue"}
+          />
+        </MainContainer>
       </>
     );
+  }
 
-  const { userPublicData } = userPublicDataContext;
+  const { data: loans } = loansRes;
 
-  const { status } = userPublicData ?? {};
+  console.log(loansRes);
 
-  const textInfoText =
-    status == "student"
-      ? "En tant qu'étudiant, vous pouvez voir ici la liste de vos emprunts en cours et passés. Vous pouvez également gérer vos demandes d'emprunt et consulter les détails de chaque emprunt."
-      : "En tant que responsable, vous pouvez voir ici tous les emprunts effectués par les étudiants. Pour approuver ou refuser les demandes, veuillez vous diriger vers la page Demandes du menu.";
-
-  return (
-    <>
-      <SiteHeader
-        dropdownMenuContent={
-          status == "manager" && (
-            <>
-              <DropdownMenuLabel className="leading-4.5!">
-                Actions sur les Emprunts
-              </DropdownMenuLabel>
-              <DropdownMenuGroup>
-                <DropdownMenuItem onSelect={() => null}>
-                  Exporter au Format .csv
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-            </>
-          )
-        }
-      />
-      <div className="flex flex-1 flex-col">
-        <div className="@container/main flex flex-1 flex-col gap-2">
-          <div className="dashboard-x-padding flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-            <TextInfo
-              title="Informations de la page d'Emprunts"
-              text={textInfoText}
-            />
-
-            <DataTable />
-          </div>
-        </div>
-      </div>
-    </>
-  );
+  return <Content data={{ loans }} />;
 }

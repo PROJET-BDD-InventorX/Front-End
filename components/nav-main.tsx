@@ -44,6 +44,8 @@ export function NavMain() {
   const [navPages1, setNavPages1] = useState<NavPage[]>([]);
   const [navPages2, setNavPages2] = useState<NavPage[]>([]);
 
+  const [loading, setLoading] = useState(true);
+
   if (!context) {
     return (
       <SidebarGroup>
@@ -53,13 +55,14 @@ export function NavMain() {
   }
 
   const { userPublicData } = context;
+  const { status } = userPublicData || {};
 
   useEffect(() => {
-    handleNavPages();
+    handleGetNavPages();
   }, []);
 
-  const handleNavPages = async () => {
-    if (userPublicData?.status !== "student") {
+  const handleGetNavPages = async () => {
+    if (status !== "student") {
       // If local status is different than students, get the pages from server action (to be sure of the user status)
       const pages: NavPage[] = await getMenuPages();
 
@@ -73,7 +76,11 @@ export function NavMain() {
     } else {
       setNavPages1(defaultPages);
     }
+
+    setLoading(false);
   };
+
+  if (loading) return <Spinner className="self-center mt-5" />;
 
   return (
     <SidebarGroup>
@@ -98,26 +105,30 @@ export function NavMain() {
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
-          <Separator className="my-3" />
-          {navPages2.map((item) => (
-            <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton
-                asChild
-                tooltip={item.title}
-                isActive={pathname == item.url}
-                size="custom"
-              >
-                <Link className="font-medium" href={item.url}>
-                  {item.icon &&
-                    (() => {
-                      const Icon = icons[item.icon as keyof typeof icons];
-                      return Icon ? <Icon className="size-5" /> : null;
-                    })()}
-                  <span>{item.title}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
+          {status == "manager" && (
+            <>
+              <Separator className="my-3" />
+              {navPages2.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    tooltip={item.title}
+                    isActive={pathname == item.url}
+                    size="custom"
+                  >
+                    <Link className="font-medium" href={item.url}>
+                      {item.icon &&
+                        (() => {
+                          const Icon = icons[item.icon as keyof typeof icons];
+                          return Icon ? <Icon className="size-5" /> : null;
+                        })()}
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </>
+          )}
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>

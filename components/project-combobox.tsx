@@ -1,10 +1,9 @@
 "use client";
 
-import * as React from "react";
+import React, { useEffect, useState } from "react";
 import { useContext } from "react";
 import { CheckIcon, ChevronsUpDownIcon } from "lucide-react";
 
-import { cn, generateProjectValue } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -21,29 +20,14 @@ import {
 } from "@/components/ui/popover";
 import { CurrentProjectIDContext } from "@/app/providers";
 import { Spinner } from "./ui/spinner";
-import { projects } from "@/lib/data";
-
-// bug avec id = 0 du au currentProjectID ? (considère donc 0 comme false)
-// const projects = [
-//   {
-//     value: "project-bdd-1",
-//     label: "Projet BDD 1",
-//     id: 1,
-//   },
-//   {
-//     value: "water-matters",
-//     label: "Water Matters",
-//     id: 2,
-//   },
-//   {
-//     value: "project-bdd-2",
-//     label: "Projet BDD 2",
-//     id: 3,
-//   },
-// ];
+import { Project } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export function ProjectCombobox() {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useState(false);
+
+  const [loading, setLoading] = useState(true);
+  const [projects, setProjects] = useState<Project[]>([]);
 
   const context = useContext(CurrentProjectIDContext);
 
@@ -56,19 +40,31 @@ export function ProjectCombobox() {
 
   const { currentProjectID, setCurrentProjectID } = context;
 
-  const handleSetCurrentProject = (projectValue: string) => {
-    const projectID = projects.find(
-      (project) => generateProjectValue(project.name) === projectValue
-    )?.id;
-    // Only treat undefined as "not found" — avoid falsy check so id = 0 is valid
-    if (typeof projectID === "undefined") {
+  useEffect(() => {
+    fetch("/api/projects", {
+      method: "GET",
+    })
+      .then((res) => res.json())
+      .then((projects: Project[]) => {
+        setProjects(projects);
+        setLoading(false);
+      })
+      .catch((error) => {
+        alert(error);
+      });
+  }, []);
+
+  const handleSetCurrentProject = (id: number) => {
+    if (typeof id === "undefined") {
       setCurrentProjectID(null);
       setOpen(false);
       return;
     }
-    setCurrentProjectID(currentProjectID === projectID ? null : projectID);
+    setCurrentProjectID(currentProjectID === id ? null : id);
     setOpen(false);
   };
+
+  if (loading) return <Spinner className="mx-auto" />;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -80,7 +76,7 @@ export function ProjectCombobox() {
           className="w-full justify-between"
         >
           {currentProjectID
-            ? projects.find((project) => project.id === currentProjectID)?.name
+            ? projects.find((project) => project.id === currentProjectID)?.title
             : "Projet"}
           <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
@@ -95,9 +91,9 @@ export function ProjectCombobox() {
               {projects.map((project) => (
                 <CommandItem
                   key={project.id}
-                  value={generateProjectValue(project.name)}
-                  onSelect={(currentValue) => {
-                    handleSetCurrentProject(currentValue);
+                  value={project.title}
+                  onSelect={() => {
+                    handleSetCurrentProject(project.id);
                   }}
                 >
                   <CheckIcon
@@ -108,7 +104,7 @@ export function ProjectCombobox() {
                         : "opacity-0"
                     )}
                   />
-                  {project.name}
+                  {project.title}
                 </CommandItem>
               ))}
             </CommandGroup>

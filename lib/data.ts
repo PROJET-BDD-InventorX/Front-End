@@ -1,4 +1,4 @@
-import { Product, Project, UserPublicData, Loan } from "./types";
+import { Project, Loan, User } from "./types";
 
 export const pathnames = [
   {
@@ -20,6 +20,14 @@ export const pathnames = [
   {
     title: "Équipements / Envoi de la demande",
     path: "/equipements/envoi-de-la-demande",
+  },
+  {
+    title: "Équipements / Demande envoyée",
+    path: "/equipements/demande-envoyee",
+  },
+  {
+    title: "Emprunts / Détails de l'emprunt [id]",
+    path: "/emprunts/[id]",
   },
   { title: "Compte", path: "/compte" },
   { title: "Responsables", path: "/responsables" },
@@ -88,62 +96,62 @@ export const projects: Project[] = [
   },
 ];
 
-export const userData: UserPublicData = {
-  email: "admin@inventorx.com",
-  id: 240111,
-  firstname: "Mathias",
-  lastname: "Bartolas",
-  // status: "student",
-  status: "manager",
-  projects: projects.length,
-};
+// export const userData: UserPublicData = {
+//   email: "admin@inventorx.com",
+//   id: 240111,
+//   firstname: "Mathias",
+//   lastname: "Bartolas",
+//   // status: "student",
+//   status: "manager",
+//   projects: projects.length,
+// };
 
 // Liste de plusieurs utilisateurs ayant le rôle `manager` pour tests/démonstration
-export const managers: UserPublicData[] = [
+export const managers: User[] = [
   {
     email: "marie.leblanc@inventorx.com",
     id: 240201,
-    firstname: "Marie",
-    lastname: "Leblanc",
+    first_name: "Marie",
+    last_name: "Leblanc",
     status: "manager",
-    validatedLoans: 5,
-    refusedLoans: 1,
+    accepted_requests: 5,
+    refused_requests: 1,
   },
   {
     email: "paul.durand@inventorx.com",
     id: 240202,
-    firstname: "Paul",
-    lastname: "Durand",
+    first_name: "Paul",
+    last_name: "Durand",
     status: "manager",
-    validatedLoans: 3,
-    refusedLoans: 0,
+    accepted_requests: 3,
+    refused_requests: 0,
   },
   {
     email: "sophie.martin@inventorx.com",
     id: 240203,
-    firstname: "Sophie",
-    lastname: "Martin",
+    first_name: "Sophie",
+    last_name: "Martin",
     status: "manager",
-    validatedLoans: 8,
-    refusedLoans: 2,
+    accepted_requests: 8,
+    refused_requests: 2,
   },
   {
     email: "alexandre.bernard@inventorx.com",
     id: 240204,
-    firstname: "Alexandre",
-    lastname: "Bernard",
+    first_name: "Alexandre",
+    last_name: "Bernard",
     status: "manager",
-    validatedLoans: 0,
-    refusedLoans: 0,
+    accepted_requests: 0,
+    refused_requests: 0,
   },
   {
     email: "laura.robert@inventorx.com",
     id: 240205,
-    firstname: "Laura",
-    lastname: "Robert",
+    first_name: "Laura",
+    last_name: "Robert",
     status: "manager",
-    validatedLoans: 1,
-    refusedLoans: 1,
+    accepted_requests: 1,
+    refused_requests: 1,
   },
 ];
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { UserPublicData } from "@/lib/types";
+import { User } from "@/lib/types";
 import {
   createContext,
   Dispatch,
@@ -12,8 +12,8 @@ import moment from "moment";
 import "moment/locale/fr";
 
 type UserPublicDataContextType = {
-  userPublicData: UserPublicData | null;
-  setUserPublicData: Dispatch<SetStateAction<UserPublicData | null>>;
+  userPublicData: User | null;
+  setUserPublicData: Dispatch<SetStateAction<User | null>>;
 };
 
 type CurrentProjectID = number;
@@ -46,16 +46,17 @@ export default function Providers({
   user,
   children,
 }: Readonly<{
-  user: UserPublicData | null;
+  user: User | null;
   children: React.ReactNode;
 }>) {
-  const [userPublicData, setUserPublicData] = useState<UserPublicData | null>(
+  const [userPublicData, setUserPublicData] = useState<User | null>(
     user ?? null
   );
 
   useEffect(() => {
-    console.log("UserPublicData updated:", userPublicData);
-  }, [userPublicData]);
+    console.log("UserPublicData updated:", user);
+    setUserPublicData(user);
+  }, [user]);
 
   // const [currentProjectID, setCurrentProjectID] =
   //   useState<CurrentProjectID | null>(null);

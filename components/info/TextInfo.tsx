@@ -1,38 +1,19 @@
 import { SectionCards } from "../section-cards";
-// import {
-//   Accordion,
-//   AccordionContent,
-//   AccordionItem,
-//   AccordionTrigger,
-// } from "../ui/accordion";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import Link from "next/link";
 
 export default function TextInfo({
   title,
   text,
+  linkToHref,
+  linkToText,
 }: {
   title: string;
   text: string;
+  linkToHref?: string;
+  linkToText?: string;
 }) {
   return (
-    // <SectionCards>
-    //   <Card className="@container/card">
-    //     <Accordion type="single" collapsible className="w-full">
-    //       <AccordionItem value="item-1">
-    //         <CardHeader>
-    //           <AccordionTrigger>
-    //             <CardTitle>{title}</CardTitle>
-    //           </AccordionTrigger>
-    //         </CardHeader>
-    //         <AccordionContent>
-    //           <CardContent>
-    //             <p className="text-muted-foreground">{text}</p>
-    //           </CardContent>
-    //         </AccordionContent>
-    //       </AccordionItem>
-    //     </Accordion>
-    //   </Card>
-    // </SectionCards>
     <SectionCards>
       <Card className="@container/card">
         <CardHeader>
@@ -40,6 +21,14 @@ export default function TextInfo({
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground">{text}</p>
+          {linkToHref && (
+            <Link
+              href={linkToHref}
+              className="text-blue-600 hover:text-blue-800 underline mt-3 inline-block"
+            >
+              {linkToText || "En savoir plus"}
+            </Link>
+          )}
         </CardContent>
       </Card>
     </SectionCards>

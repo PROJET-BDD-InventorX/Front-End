@@ -7,10 +7,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Loan } from "@/lib/types";
-import { IconPhoto } from "@tabler/icons-react";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import { UserPublicDataContext } from "@/app/providers";
-import { loans } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
 
 import moment from "moment";
@@ -25,8 +23,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  downloadCsv,
+  handleAddToClipboard,
+  loanLabelFormatter,
+} from "@/lib/utils";
+import { useRouter } from "next/navigation";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
-export function DataTable() {
+export function DataTable({ data }: { data: Loan[] }) {
   const userPublicDataContext = useContext(UserPublicDataContext);
 
   if (!userPublicDataContext) return null;
@@ -35,19 +48,26 @@ export function DataTable() {
 
   const { status } = userPublicData ?? {};
 
-  const [data, setData] = useState<Loan[]>([]);
+  const [showAlertDialog, setShowAlertDialog] = useState<boolean>(false);
 
-  useEffect(() => {
-    // GET DATA OF LOANS BY GIVING ALL THE IDS
-    // fetch("/api/products/by-ids", {
-    //   method: "POST",
-    //   body: JSON.stringify({ ids: selectedProducts }),
-    // })
-    //   .then((res) => res.json())
-    //   .then(setData);
+  const router = useRouter();
 
-    setData(loans);
-  }, []);
+  const handleNavigateToLoanDetails = (
+    id: number,
+    newWindow: boolean = false
+  ) => {
+    if (newWindow) {
+      window.open(`/emprunts/${id}`, "_blank");
+    } else {
+      router.push(`/emprunts/${id}`);
+    }
+  };
+
+  const handleCopyID = (id: number) => {
+    handleAddToClipboard(id.toString()).then(() => {
+      setShowAlertDialog(true);
+    });
+  };
 
   return (
     <div className="overflow-hidden rounded-md border px-5">
@@ -57,8 +77,9 @@ export function DataTable() {
             <TableHead>Projet</TableHead>
             <TableHead>Cours</TableHead>
             <TableHead>Statut</TableHead>
-            <TableHead>Date d'Envoi</TableHead>
-            <TableHead>Échéance</TableHead>
+            <TableHead>Date de Création</TableHead>
+            <TableHead>Date de Début</TableHead>
+            <TableHead>Date de Fin</TableHead>
             <TableHead>Éléments</TableHead>
             <TableHead className="text-right"></TableHead>
           </TableRow>
@@ -66,25 +87,42 @@ export function DataTable() {
         <TableBody>
           {data.map((loan, index) => {
             const {
-              project,
-              course,
+              project_title,
+              course_name,
               status: loanStatus,
-              sendingDate,
-              returnDate,
+              start_date,
+              end_date,
+              creation_date,
               id,
-              productsLength,
+              items_quantity,
             } = loan;
 
             return (
-              <TableRow key={index}>
-                <TableCell className="font-medium">{project}</TableCell>
-                <TableCell className="font-medium">{course}</TableCell>
+              <TableRow
+                key={index}
+                // onClick={() => handleNavigateToLoanDetails(id)}
+                // className="cursor-pointer"
+              >
+                <TableCell className="font-medium">{project_title}</TableCell>
+                <TableCell className="font-medium">{course_name}</TableCell>
                 <TableCell>
-                  <Badge variant="secondary">{loanStatus}</Badge>
+                  <Badge variant="secondary">
+                    {loanLabelFormatter(loanStatus)}
+                  </Badge>
                 </TableCell>
-                <TableCell>{moment(sendingDate).format("L")}</TableCell>
-                <TableCell>{moment(returnDate).format("L")}</TableCell>
-                <TableCell className="font-medium">{productsLength}</TableCell>
+                {/* Date de création */}
+                <TableCell>
+                  {creation_date ? moment(creation_date).format("L") : "-"}
+                </TableCell>
+                {/* Date de début */}
+                <TableCell>
+                  {start_date ? moment(start_date).format("L") : "-"}
+                </TableCell>
+                {/* Date de fin */}
+                <TableCell>
+                  {end_date ? moment(end_date).format("L") : "-"}
+                </TableCell>
+                <TableCell className="font-medium">{items_quantity}</TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu modal={false}>
                     <DropdownMenuTrigger asChild>
@@ -103,35 +141,63 @@ export function DataTable() {
                       <DropdownMenuLabel className="leading-4.5!">
                         Actions sur l'Emprunt
                       </DropdownMenuLabel>
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem
+                          onSelect={() =>
+                            handleNavigateToLoanDetails(id, false)
+                          }
+                        >
+                          Ouvrir
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={() => handleNavigateToLoanDetails(id, true)}
+                        >
+                          Ouvrir dans une nouvelle fenêtre
+                        </DropdownMenuItem>
+                      </DropdownMenuGroup>
+
                       {status == "manager" && (
                         <>
+                          <DropdownMenuSeparator />
+
                           <DropdownMenuGroup>
-                            <DropdownMenuItem onSelect={() => null}>
-                              Copier l'Identifiant de l'Emprunt
+                            <DropdownMenuItem
+                              onSelect={() => alert("not implemented")}
+                            >
+                              Envoyer un mail au demandeur
                             </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => null}>
-                              Copier l'Identifiant du Chef de Projet
+                            <DropdownMenuItem
+                              onSelect={() => alert("not implemented")}
+                            >
+                              Envoyer un mail au chef de projet
                             </DropdownMenuItem>
                           </DropdownMenuGroup>
                           <DropdownMenuSeparator />
 
                           <DropdownMenuGroup>
-                            <DropdownMenuItem onSelect={() => null}>
-                              Envoyer un Mail au Demandeur
+                            <DropdownMenuItem onSelect={() => handleCopyID(id)}>
+                              Copier l'identifiant de l'emprunt
                             </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => null}>
-                              Envoyer un Mail au Chef de Projet
+                            <DropdownMenuItem
+                              onSelect={() => alert("not implemented")}
+                            >
+                              Copier l'identifiant du demandeur
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onSelect={() => alert("not implemented")}
+                            >
+                              Copier l'identifiant du chef de projet
                             </DropdownMenuItem>
                           </DropdownMenuGroup>
+
                           <DropdownMenuSeparator />
                         </>
                       )}
                       <DropdownMenuGroup>
-                        <DropdownMenuItem onSelect={() => null}>
-                          Voir les Produits Associés
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => null}>
-                          Exporter au Format .csv
+                        <DropdownMenuItem
+                          onSelect={() => downloadCsv([loan], "loan_" + id)}
+                        >
+                          Exporter au format .csv
                         </DropdownMenuItem>
                       </DropdownMenuGroup>
                     </DropdownMenuContent>
@@ -142,6 +208,22 @@ export function DataTable() {
           })}
         </TableBody>
       </Table>
+
+      {/* ID alert dialog */}
+      <AlertDialog open={showAlertDialog} onOpenChange={setShowAlertDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Identifiant Copié !</AlertDialogTitle>
+            <AlertDialogDescription>
+              Vous pouvez dès maintenant coller l'identifiant où vous le
+              souhaitez.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction>Continuer</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

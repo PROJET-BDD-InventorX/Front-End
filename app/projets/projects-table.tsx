@@ -35,15 +35,21 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { MoreVerticalIcon } from "lucide-react";
+import { handleAddToClipboard } from "@/lib/utils";
+import { useState } from "react";
 
 export function DataTable({ data }: { data: Project[] }) {
+  const [showAlertDialog, setShowAlertDialog] = useState<boolean>(false);
+
   const handleSendEmailToTeamLeader = (team_leader_id: number) => {};
 
-  const handleCopyID = (id: number) => {
-    navigator.clipboard.writeText(id.toString());
-  };
-
   const handleSeeStudentsList = (project_id: number) => {};
+
+  const handleCopyID = (id: number) => {
+    handleAddToClipboard(id.toString()).then(() => {
+      setShowAlertDialog(true);
+    });
+  };
 
   return (
     <div className="overflow-hidden rounded-md border px-5">
@@ -73,9 +79,9 @@ export function DataTable({ data }: { data: Project[] }) {
             } = product;
 
             return (
-              <TableRow key={id}>
+              <TableRow key={index}>
                 <TableCell className="@sm/main:max-w-[200px] @xl/main:max-w-[250px]">
-                  <p className="font-semibold text-[1rem]">{title}</p>
+                  <p className="font-semibold text-[1rem] truncate">{title}</p>
                   <p className="text-muted-foreground truncate">
                     {description ?? (
                       <span className="italic">
@@ -144,6 +150,22 @@ export function DataTable({ data }: { data: Project[] }) {
           })}
         </TableBody>
       </Table>
+
+      {/* ID alert dialog */}
+      <AlertDialog open={showAlertDialog} onOpenChange={setShowAlertDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Identifiant Copié !</AlertDialogTitle>
+            <AlertDialogDescription>
+              Vous pouvez dès maintenant coller l'identifiant où vous le
+              souhaitez.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction>Continuer</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

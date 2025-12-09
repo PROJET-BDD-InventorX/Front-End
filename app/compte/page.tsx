@@ -39,7 +39,7 @@ export default function Page() {
 
   const { userPublicData } = context;
 
-  const { firstname, lastname, id, status, projects, email } =
+  const { first_name, last_name, id, status, projects, email } =
     userPublicData ?? {};
 
   return (
@@ -56,7 +56,7 @@ export default function Page() {
                   </div>
                   <div>
                     <CardTitle>
-                      {firstname} {lastname}
+                      {first_name} {last_name}
                     </CardTitle>
                     <p className="text-muted-foreground capitalize mt-1">
                       {status}

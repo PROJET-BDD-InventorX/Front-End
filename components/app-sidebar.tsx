@@ -27,10 +27,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { userPublicData } = userPublicDataContext || {};
   const { status } = userPublicData || {};
 
-  useEffect(() => {
-    console.log("userPublicData : ", userPublicData);
-  });
-
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>

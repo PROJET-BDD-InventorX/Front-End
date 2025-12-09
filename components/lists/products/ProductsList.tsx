@@ -30,36 +30,33 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Spinner } from "@/components/ui/spinner";
 import { IconCheck } from "@tabler/icons-react";
 import { MoreVerticalIcon } from "lucide-react";
-import { useContext, useState, useEffect, use } from "react";
+import { useContext, useState, useEffect } from "react";
 import { Separator } from "@/components/ui/separator";
 import { Product } from "@/lib/types";
+import { downloadCsv, handleAddToClipboard } from "@/lib/utils";
 
 type Filters = {
   query?: string;
-  category?: string;
+  // Category ID
+  category?: number;
   trigger?: number;
 };
 
 export default function ProductsList({
   selectionMode,
   filters,
+  products: baseProducts,
 }: {
   selectionMode: boolean;
   filters?: Filters;
+  products: Product[];
 }) {
   const userPublicDataContext = useContext(UserPublicDataContext);
   const selectedProductsContext = useContext(SelectedProductsContext);
 
-  if (!selectedProductsContext || !userPublicDataContext) {
-    return (
-      <>
-        <Spinner className="self-center" />
-      </>
-    );
-  }
+  if (!selectedProductsContext || !userPublicDataContext) return null;
 
   const { userPublicData } = userPublicDataContext;
   const { selectedProducts, setSelectedProducts } = selectedProductsContext;
@@ -67,40 +64,30 @@ export default function ProductsList({
   const { status } = userPublicData ?? {};
 
   const [showAlertDialog, setShowAlertDialog] = useState<boolean>(false);
-  const [baseProducts, setBaseProducts] = useState<Product[]>([]);
-  const [displayedProducts, setDisplayedProducts] = useState<Product[]>([]);
 
-  const [loading, setLoading] = useState<boolean>(true);
-
-  // Apply filters when trigger changes (or when filters change)
-  // Filter effect
-  useEffect(() => {
-    fetch("/api/items")
-      .then((res) => res.json())
-      .then((products: Product[]) => {
-        setBaseProducts(products);
-        setDisplayedProducts(products);
-        setLoading(false);
-      })
-      .catch((error) => {
-        console.error("Error fetching products:", error);
-      });
-  }, []);
+  const [displayedProducts, setDisplayedProducts] = useState<Product[]>(
+    baseProducts ?? []
+  );
 
   useEffect(() => {
+    if (baseProducts.length === 0) {
+      setDisplayedProducts([]);
+      return;
+    }
+
     if (!filters) {
       setDisplayedProducts(baseProducts);
       return;
     }
 
-    const { query = "", category = "" } = filters;
+    const { query = "", category = undefined } = filters;
     const q = query.trim().toLowerCase();
 
-    const filtered = baseProducts.filter((p) => {
-      const matchName = q ? p.name.toLowerCase().includes(q) : true;
-      const matchCategory = category
-        ? p.category.toLowerCase().includes(category.toLowerCase())
-        : true;
+    const filtered = baseProducts.filter((product) => {
+      // if (!product.name) return false;
+
+      const matchName = q ? product.name.toLowerCase().includes(q) : true;
+      const matchCategory = category ? product.category_id === category : true;
       return matchName && matchCategory;
     });
 
@@ -113,20 +100,14 @@ export default function ProductsList({
   };
 
   const handleCopyID = (id: number) => {
-    navigator.clipboard.writeText(id.toString()).then(() => {
+    handleAddToClipboard(id.toString()).then(() => {
       setShowAlertDialog(true);
     });
   };
 
-  const handleExportCSV = (id: number) => {
-    alert("Export to CSV functionality to be implemented.");
-  };
-
-  if (loading) return <Spinner className="self-center" />;
-
   return (
     <>
-      <ItemGroup className="grid grid-cols-3 lg:grid-cols-4 gap-4 w-full">
+      <ItemGroup className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 w-full">
         {displayedProducts.map((product, index) => {
           const isActive = selectedProducts.some(
             (productB) => productB.id === product.id
@@ -135,7 +116,8 @@ export default function ProductsList({
           const {
             id,
             name,
-            category,
+            category_id,
+            category_name,
             description,
             // quantity,
             borrowed_items,
@@ -182,7 +164,7 @@ export default function ProductsList({
                   {name}
                 </ItemTitle>
                 <Badge className="mt-1" variant="outline">
-                  {category}
+                  {category_name}
                 </Badge>
                 <ItemDescription className="line-clamp-4 mt-2">
                   {description}
@@ -276,8 +258,12 @@ export default function ProductsList({
                         <DropdownMenuItem onSelect={() => handleCopyID(id)}>
                           Copier l'Identifiant
                         </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => handleExportCSV(id)}>
-                          Exporter au Format .csv
+                        <DropdownMenuItem
+                          onSelect={() =>
+                            downloadCsv([product], "product_" + id)
+                          }
+                        >
+                          Exporter au format .csv
                         </DropdownMenuItem>
                       </DropdownMenuGroup>
                     </DropdownMenuContent>
@@ -289,6 +275,7 @@ export default function ProductsList({
         })}
       </ItemGroup>
 
+      {/* ID alert dialog */}
       <AlertDialog open={showAlertDialog} onOpenChange={setShowAlertDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>

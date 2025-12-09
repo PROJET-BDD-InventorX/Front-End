@@ -62,13 +62,16 @@ export default async function getMenuPages() {
 
   console.log("Token found : ", token);
 
-  const userRes = await fetch(`${process.env.BASE_ROUTE}/users/me`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  const userRes = await fetch(
+    `${process.env.NEXT_PUBLIC_BASE_ROUTE}/users/me`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
 
   if (!userRes.ok) {
     console.warn("Failed to fetch user data with token");
