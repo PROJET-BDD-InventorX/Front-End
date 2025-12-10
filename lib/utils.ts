@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { signOut } from "./django/users";
-import { Loan, LoanStatus, Product, Project } from "./types";
+import { Loan, LoanStatus, Product, Project, RequestStatus } from "./types";
 import moment from "moment";
 
 export function cn(...inputs: ClassValue[]) {
@@ -99,9 +99,9 @@ export async function fetchJsonWithErrorDetail(
   }
 }
 
-export const loanLabelFormatter = (status: LoanStatus) => {
+export const loanLabelFormatter = (status: LoanStatus | RequestStatus) => {
   switch (status) {
-    case "pending":
+    case "processed":
       return "En attente";
     case "done":
       return "Terminé";

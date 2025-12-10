@@ -8,6 +8,7 @@
   --color-foreground: var(--foreground);
   --color-validate: var(--color-validate);
   --color-warning: var(--color-warning);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);

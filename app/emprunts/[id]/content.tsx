@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import BackButton from "@/components/backButton";
 import { loanLabelFormatter } from "@/lib/utils";
+import StatusBadge from "@/components/statusBadge";
 
 type Data = {
   loan: Loan;
@@ -67,8 +68,10 @@ export default function Page({ data }: { data: Data }) {
     end_date,
     creation_date,
     items_quantity,
-    status,
+    request_status,
+    loan_status,
     student_id,
+    id,
   } = loan;
 
   const { team_leader_id, description } = project;
@@ -77,7 +80,8 @@ export default function Page({ data }: { data: Data }) {
     <>
       <SiteHeader
         rightCorner={
-          <Badge variant={"default"}>{loanLabelFormatter(status)}</Badge>
+          // <Badge variant={"default"}>{loanLabelFormatter(status)}</Badge>
+          <StatusBadge status={request_status} />
         }
       />
       <div className="flex flex-1 flex-col">
@@ -94,7 +98,7 @@ export default function Page({ data }: { data: Data }) {
                     <li>
                       <span className="font-medium">Statut :</span>{" "}
                       <span className="text-muted-foreground">
-                        {loanLabelFormatter(status)}
+                        {loanLabelFormatter(request_status)}
                       </span>
                     </li>
                     {/* <li>

@@ -6,7 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Loan } from "@/lib/types";
+import { Loan, Project } from "@/lib/types";
 import { useContext, useState } from "react";
 import { UserPublicDataContext } from "@/app/providers";
 import { Badge } from "@/components/ui/badge";
@@ -38,6 +38,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { getStudent } from "@/lib/django/users";
+import { getProject } from "@/lib/django/projects";
+import StatusBadge from "@/components/statusBadge";
 
 export function DataTable({ data }: { data: Loan[] }) {
   const userPublicDataContext = useContext(UserPublicDataContext);
@@ -69,6 +72,28 @@ export function DataTable({ data }: { data: Loan[] }) {
     });
   };
 
+  const handleSendMail = (studentID: number, loanID: number) => {
+    getStudent(studentID)
+      .then((res) => {
+        const studentEmail = res?.email;
+        router.push(
+          "mailto:" +
+            studentEmail +
+            "?subject=Concernant votre emprunt&body=Bonjour,%0D%0A%0D%0AVotre emprunt (ID: " +
+            loanID +
+            ") nécessite votre attention.%0D%0A%0D%0ACordialement,%0D%0AL'équipe InventorX"
+        );
+      })
+      .catch((error) => {
+        alert(error);
+      });
+  };
+
+  const getTeamLeaderID = async (projectID: number) => {
+    const project: Project = await getProject(projectID);
+    return project.team_leader_id;
+  };
+
   return (
     <div className="overflow-hidden rounded-md border px-5">
       <Table>
@@ -89,26 +114,23 @@ export function DataTable({ data }: { data: Loan[] }) {
             const {
               project_title,
               course_name,
-              status: loanStatus,
+              request_status,
+              loan_status,
               start_date,
               end_date,
               creation_date,
               id,
               items_quantity,
+              student_id,
+              project_id,
             } = loan;
 
             return (
-              <TableRow
-                key={index}
-                // onClick={() => handleNavigateToLoanDetails(id)}
-                // className="cursor-pointer"
-              >
+              <TableRow key={index}>
                 <TableCell className="font-medium">{project_title}</TableCell>
                 <TableCell className="font-medium">{course_name}</TableCell>
                 <TableCell>
-                  <Badge variant="secondary">
-                    {loanLabelFormatter(loanStatus)}
-                  </Badge>
+                  <StatusBadge status={request_status} />
                 </TableCell>
                 {/* Date de création */}
                 <TableCell>
@@ -162,12 +184,17 @@ export function DataTable({ data }: { data: Loan[] }) {
 
                           <DropdownMenuGroup>
                             <DropdownMenuItem
-                              onSelect={() => alert("not implemented")}
+                              onSelect={() => handleSendMail(student_id, id)}
                             >
                               Envoyer un mail au demandeur
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              onSelect={() => alert("not implemented")}
+                              onSelect={async () =>
+                                handleSendMail(
+                                  await getTeamLeaderID(project_id),
+                                  id
+                                )
+                              }
                             >
                               Envoyer un mail au chef de projet
                             </DropdownMenuItem>
@@ -179,12 +206,14 @@ export function DataTable({ data }: { data: Loan[] }) {
                               Copier l'identifiant de l'emprunt
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              onSelect={() => alert("not implemented")}
+                              onSelect={() => handleCopyID(student_id)}
                             >
                               Copier l'identifiant du demandeur
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              onSelect={() => alert("not implemented")}
+                              onSelect={async () =>
+                                handleCopyID(await getTeamLeaderID(project_id))
+                              }
                             >
                               Copier l'identifiant du chef de projet
                             </DropdownMenuItem>

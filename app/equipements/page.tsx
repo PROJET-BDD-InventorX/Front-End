@@ -11,7 +11,6 @@ export default async function Page() {
   const token = cookieStore.get("auth_token")?.value;
 
   // ?available=1
-
   const productsFetch = fetchJsonWithErrorDetail(
     `${process.env.NEXT_PUBLIC_BASE_ROUTE}/items`,
     {

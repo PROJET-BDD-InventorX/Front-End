@@ -56,7 +56,9 @@ export type Project = {
   team_leader_id: number;
 };
 
-export type LoanStatus = "pending" | "done";
+export type LoanStatus = "active" | "done" | undefined;
+
+export type RequestStatus = "pending" | "processed";
 
 export type Loan = {
   id: number;
@@ -76,10 +78,16 @@ export type Loan = {
 
   items_quantity: number;
 
+  description_projet?: string;
+
   // products: number[];
   // productsLength: number;
   // projectManagerID: number;
   // sendingDate: Date;
   // returnDate: Date | null;
-  status: LoanStatus;
+  request_status: RequestStatus;
+  loan_status: LoanStatus;
+
+  wished_start_date?: Date;
+  wished_end_date?: Date;
 };

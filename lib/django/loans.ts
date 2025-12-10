@@ -49,3 +49,31 @@ export const createLoan = async ({
 
   return data;
 };
+
+export const getLoan = async (id: number, signal?: AbortSignal) => {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("auth_token")?.value;
+
+  const loanFetch = fetchJsonWithErrorDetail(
+    `${process.env.NEXT_PUBLIC_BASE_ROUTE}/loans/${id}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      signal,
+    }
+  );
+
+  const [loanRes] = await Promise.all([loanFetch]);
+
+  if (loanRes.ok) {
+    const { data: loanData } = loanRes;
+    console.log("loanRes in getLoan: ", loanData);
+
+    return loanData;
+  } else {
+    throw new Error(loanRes.errorDetail || "Could not fetch loan data");
+  }
+};

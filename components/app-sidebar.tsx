@@ -38,7 +38,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               size="lg"
             >
               <Link href={"/"}>
-                <LogoLine />
+                <LogoLine navigation={false} />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

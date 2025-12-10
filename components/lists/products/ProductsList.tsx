@@ -30,7 +30,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { IconCheck } from "@tabler/icons-react";
+import { IconCheck, IconPhoto } from "@tabler/icons-react";
 import { MoreVerticalIcon } from "lucide-react";
 import { useContext, useState, useEffect } from "react";
 import { Separator } from "@/components/ui/separator";
@@ -156,7 +156,13 @@ export default function ProductsList({
                 height={128}
                 className="aspect-square w-full rounded-sm object-cover"
               /> */}
-                <div className="aspect-3/2 w-full rounded-sm object-cover bg-gray-300"></div>
+                <div className="aspect-3/2 w-full rounded-sm object-cover bg-accent flex items-center justify-center">
+                  <IconPhoto
+                    color="var(--sidebar-ring)"
+                    size={50}
+                    stroke={1.5}
+                  />
+                </div>
               </ItemHeader>
 
               <ItemContent className="h-fit">

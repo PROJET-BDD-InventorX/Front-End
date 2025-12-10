@@ -18,16 +18,16 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { ProductItem } from "@/lib/types";
 import { IconPhoto, IconX } from "@tabler/icons-react";
 import { Dispatch, SetStateAction } from "react";
+import { Product } from "@/lib/types";
 
 export function DataTable({
   data,
   setActualLoanProducts,
 }: {
-  data: ProductItem[] | null;
-  setActualLoanProducts: Dispatch<SetStateAction<ProductItem[] | null>>;
+  data: Product[] | null;
+  setActualLoanProducts: Dispatch<SetStateAction<Product[] | null>>;
 }) {
   return (
     <div className="overflow-hidden rounded-md border px-5">
@@ -35,7 +35,8 @@ export function DataTable({
         <TableBody>
           {data &&
             data.map((product, index) => {
-              const { name, description, category, id, quantity } = product;
+              const { name, description, category_name, id, quantity } =
+                product;
 
               const handleChangeItemQuantity = (quantity: number) => {
                 // setActualLoanProducts((prev) => )
@@ -54,7 +55,7 @@ export function DataTable({
               };
 
               return (
-                <TableRow key={id}>
+                <TableRow key={index}>
                   <TableCell className="w-[6vw]">
                     <div className="h-[5vw] w-[5vw] min-w-[50px] min-h-[50px] bg-accent rounded overflow-hidden flex items-center justify-center">
                       <IconPhoto color="var(--sidebar-ring)" stroke={2} />
@@ -67,7 +68,7 @@ export function DataTable({
                     </p>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="secondary">{category}</Badge>
+                    <Badge variant="secondary">{category_name}</Badge>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">

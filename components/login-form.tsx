@@ -85,6 +85,7 @@ export function LoginForm({
                   <button
                     onClick={toggleShowPassword}
                     className="ml-auto cursor-pointer"
+                    type="button"
                   >
                     {!showPassword ? <IconEyeClosed /> : <IconEye />}
                   </button>
