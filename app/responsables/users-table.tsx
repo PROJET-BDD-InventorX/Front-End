@@ -32,12 +32,15 @@ import { Button } from "@/components/ui/button";
 import { MoreVerticalIcon } from "lucide-react";
 import { useState } from "react";
 import { handleAddToClipboard } from "@/lib/utils";
+import { useRouter } from "next/navigation";
 
 export function DataTable({ data }: { data: User[] | null }) {
   const [showAlertDialog1, setShowAlertDialog1] = useState<boolean>(false);
   const [showAlertDialog2, setShowAlertDialog2] = useState<boolean>(false);
 
   const [alertDialogUser, setAlertDialogUser] = useState<User | null>(null);
+
+  const router = useRouter();
 
   const handleCopyID = (id: number) => {
     handleAddToClipboard(id.toString()).then(() => {
@@ -52,6 +55,10 @@ export function DataTable({ data }: { data: User[] | null }) {
 
   const handleConfirmRemoveManager = () => {
     alert("Cette fonctionnalité n'est pas encore implémentée.");
+  };
+
+  const handleSendMail = (email: string) => {
+    router.push("mailto:" + email + "?body=Bonjour,%0D%0A%0D%0A");
   };
 
   return (
@@ -109,8 +116,10 @@ export function DataTable({ data }: { data: User[] | null }) {
                         Actions sur l'Utilisateur
                       </DropdownMenuLabel>
                       <DropdownMenuGroup>
-                        <DropdownMenuItem onSelect={() => null}>
-                          Envoyer un Mail à {first_name}
+                        <DropdownMenuItem
+                          onSelect={() => handleSendMail(email)}
+                        >
+                          Envoyer un Mail à {first_name} {last_name}
                         </DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => handleCopyID(id)}>
                           Copier l'Identifiant

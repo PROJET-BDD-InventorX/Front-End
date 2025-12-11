@@ -98,7 +98,7 @@ export function DataTable({ data }: { data: User[] }) {
                       </DropdownMenuLabel>
                       <DropdownMenuGroup>
                         <DropdownMenuItem onSelect={() => null}>
-                          Envoyer un Mail à {first_name}
+                          Envoyer un Mail à {first_name} {last_name}
                         </DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => handleCopyID(id)}>
                           Copier l'Identifiant
