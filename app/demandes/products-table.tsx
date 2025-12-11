@@ -39,7 +39,6 @@ export function DataTable({
                 product;
 
               const handleChangeItemQuantity = (quantity: number) => {
-                // setActualLoanProducts((prev) => )
                 setActualLoanProducts(
                   (prev) =>
                     prev?.map((_, i) =>
@@ -48,11 +47,13 @@ export function DataTable({
                 );
               };
 
-              const handleRemoveItem = () => {
-                setActualLoanProducts(
-                  (prev) => prev?.filter((_, i) => _.id !== id) || null
-                );
-              };
+              // const handleRemoveItem = () => {
+              //   setActualLoanProducts(
+              //     (prev) => prev?.filter((_, i) => _.id !== id) || null
+              //   );
+              // };
+
+              if (quantity === 0) return null;
 
               return (
                 <TableRow key={index}>
@@ -106,7 +107,7 @@ export function DataTable({
                         <AlertDialogFooter>
                           <AlertDialogCancel>Annuler</AlertDialogCancel>
                           <AlertDialogDestructive
-                            onClick={() => handleRemoveItem()}
+                            onClick={() => handleChangeItemQuantity(0)}
                           >
                             Supprimer
                           </AlertDialogDestructive>

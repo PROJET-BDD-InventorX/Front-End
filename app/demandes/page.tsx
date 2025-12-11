@@ -11,8 +11,11 @@ export default async function Page({}: {}) {
 
   const token = cookieStore.get("auth_token")?.value;
 
+  // pending = 0
+  // processed = 1
+
   const loansFetch = fetchJsonWithErrorDetail(
-    `${process.env.NEXT_PUBLIC_BASE_ROUTE}/loans?current=1`,
+    `${process.env.NEXT_PUBLIC_BASE_ROUTE}/loans?request_status=0`,
     {
       method: "GET",
       headers: {
@@ -43,8 +46,6 @@ export default async function Page({}: {}) {
   }
 
   const { data: loans } = loansRes;
-
-  console.log(loans);
 
   return <Content data={{ loans }} />;
 }

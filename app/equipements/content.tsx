@@ -25,6 +25,7 @@ import {
 import { Category, Product } from "@/lib/types";
 import Link from "next/link";
 import { downloadCsv } from "@/lib/utils";
+import TextInfo from "@/components/info/TextInfo";
 
 type Data = {
   products: Product[];
@@ -90,6 +91,11 @@ export default function Page({ data }: { data: Data }) {
     setSelectionMode((prev) => !prev);
   };
 
+  const textInfoText =
+    status == "student"
+      ? "Veuillez sélectionner un ou plusieurs équipements à emprunter en utilisant le mode sélection. Une fois votre sélection effectuée, cliquez sur le bouton 'Demander' pour soumettre votre demande d'emprunt."
+      : "En tant que responsable, vous pouvez voir ici tous les équipements. Pour approuver ou refuser les demandes, veuillez vous diriger vers la page 'Demandes' du menu.";
+
   return (
     <>
       <SiteHeader
@@ -113,6 +119,10 @@ export default function Page({ data }: { data: Data }) {
       <div className="flex flex-1 flex-col">
         <div className="@container/main flex flex-1 flex-col gap-2">
           <div className="dashboard-x-padding flex h-full flex-col gap-4 py-4 md:gap-6 md:py-6">
+            <TextInfo
+              title="Informations de la page d'Emprunts"
+              text={textInfoText}
+            />
             {status == "manager" || currentProjectID ? (
               <>
                 {/* Header with search bar and category selector  */}

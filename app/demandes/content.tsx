@@ -3,7 +3,7 @@
 import { SectionCards } from "@/components/section-cards";
 import { SiteHeader } from "@/components/site-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { UserPublicDataContext } from "../providers";
 import { Spinner } from "@/components/ui/spinner";
 import TextInfo from "@/components/info/TextInfo";
@@ -23,8 +23,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { notFound } from "next/navigation";
-import { getLoan } from "@/lib/django/loans";
-import StatusBadge from "@/components/statusBadge";
+import { reviewRequest } from "@/lib/django/requests";
+import { downloadCsv } from "@/lib/utils";
 
 // baseData contient la liste des emprunts à afficher, récupérés depuis le serveur dans page.tsx
 // On les stocke dans un état local "data" pour pouvoir les modifier (valider/refuser des demandes -> les supprimer ou non des données affichées)
@@ -70,7 +70,8 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
 
   const [data, setData] = useState<Loan[]>(loans ?? []);
 
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [requestLoading, setRequestLoading] = useState<boolean>(false);
 
   const [actualLoanIndex, setActualLoanIndex] = useState<number>(0);
   const [actualLoanProducts, setActualLoanProducts] = useState<
@@ -84,6 +85,11 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
   );
   const [actualLoanProjectDescription, setActualLoanProjectDescription] =
     useState<string>("");
+  const [actualLoanComment, setActualLoanComment] = useState<string>("");
+
+  useEffect(() => {
+    console.log("Actual loan products updated:", actualLoanProducts);
+  }, [actualLoanProducts]);
 
   useEffect(() => {
     setLoading(true);
@@ -92,6 +98,7 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
     const abortController = new AbortController();
 
     if (actualLoanIndex !== null && data[actualLoanIndex]) {
+      setActualLoanComment("");
       getData(abortController.signal)
         .then(() => {
           setLoading(false);
@@ -100,7 +107,7 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
           if (error.name === "AbortError") {
             console.log("Fetch annulé");
           } else {
-            console.error("Erreur lors du chargement:", error);
+            alert("Erreur lors du chargement : " + error.message);
             setLoading(false);
           }
         });
@@ -109,7 +116,7 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
     return () => {
       abortController.abort();
     };
-  }, [actualLoanIndex]);
+  }, [actualLoanIndex, data.length]);
 
   const getData = async (signal: AbortSignal) => {
     const actualLoan = data[actualLoanIndex];
@@ -151,7 +158,7 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
     setActualLoanIndex((prev) => (prev ?? 0) - 1);
   };
 
-  const handleAfterValidateAndRefuse = () => {
+  const handleRemoveLoanFromList = () => {
     setData((prev) => prev.filter((_, i) => i !== (actualLoanIndex ?? 0)));
     if (actualLoanIndex === data.length - 1) {
       setActualLoanIndex((prev) => (prev ? prev - 1 : 0));
@@ -159,11 +166,52 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
   };
 
   const handleRefuse = () => {
-    handleAfterValidateAndRefuse();
+    // handleRemoveLoanFromList();
+    reviewRequest({
+      id: data[actualLoanIndex].id,
+      data: {
+        decision: "denied",
+        comment: actualLoanComment.length > 0 ? actualLoanComment : null,
+        // start_date: new Date(actualLoanStartDate),
+        // end_date: new Date(actualLoanEndDate),
+      },
+    })
+      .then(() => {
+        handleRemoveLoanFromList();
+      })
+      .catch((error) => {
+        alert(error);
+      });
   };
 
-  const handleValidate = () => {
-    handleAfterValidateAndRefuse();
+  const handleValidate = async () => {
+    // console.log(
+    //   actualLoanProducts?.map((product) => ({
+    //     id: product.id,
+    //     quantity: product.quantity,
+    //   }))
+    // );
+    setRequestLoading(true);
+    reviewRequest({
+      id: data[actualLoanIndex].id,
+      data: {
+        decision: "validated",
+        comment: actualLoanComment.length > 0 ? actualLoanComment : null,
+        start_date: new Date(actualLoanStartDate),
+        end_date: new Date(actualLoanEndDate),
+        items_update: actualLoanProducts?.map((product) => ({
+          id: product.id,
+          quantity: product.quantity,
+        })),
+      },
+    })
+      .then(() => {
+        setRequestLoading(false);
+        handleRemoveLoanFromList();
+      })
+      .catch((error) => {
+        alert(error);
+      });
   };
 
   if (status == undefined)
@@ -193,7 +241,11 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
             ) : (
               <>
                 {/* Card */}
-                <Card className="@container/card">
+                <Card
+                  className={`@container/card ${
+                    requestLoading && "opacity-50"
+                  }`}
+                >
                   <CardHeader className="flex justify-between items-center">
                     <CardTitle>
                       Demande {(actualLoanIndex ?? 0) + 1} sur {data.length}
@@ -215,18 +267,25 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
                         <DropdownMenuLabel className="leading-4.5!">
                           Actions sur la Demande
                         </DropdownMenuLabel>
-                        <DropdownMenuSeparator />
                         <DropdownMenuGroup>
-                          <DropdownMenuItem onSelect={() => null}>
-                            Envoyer un Mail au Demandeur
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => null}>
-                            Envoyer un Mail au Chef de Projet
-                          </DropdownMenuItem>
-                        </DropdownMenuGroup>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuGroup>
-                          <DropdownMenuItem onSelect={() => null}>
+                          <DropdownMenuItem
+                            onSelect={() => {
+                              downloadCsv(
+                                [data[actualLoanIndex]],
+                                "loan-" + data[actualLoanIndex].id
+                              );
+                              setTimeout(() => {
+                                if (actualLoanProducts) {
+                                  downloadCsv(
+                                    actualLoanProducts,
+                                    "loan-" +
+                                      data[actualLoanIndex].id +
+                                      "-items"
+                                  );
+                                }
+                              }, 200);
+                            }}
+                          >
                             Exporter au format .csv
                           </DropdownMenuItem>
                         </DropdownMenuGroup>
@@ -243,18 +302,33 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
                       </li> */}
                       <li>
                         <span className="text-lg font-medium">Projet :</span>{" "}
-                        {data[actualLoanIndex].project_title}
-                        {!loading && " (" + actualLoanProjectDescription + ")"}
+                        <span className="text-muted-foreground">
+                          {data[actualLoanIndex].project_title}
+                          {!loading &&
+                            " (" + actualLoanProjectDescription + ")"}
+                        </span>
                       </li>
                       <li>
                         <span className="text-lg font-medium">Cours :</span>{" "}
-                        {data[actualLoanIndex].course_name}
+                        <span className="text-muted-foreground">
+                          {data[actualLoanIndex].course_name}
+                        </span>
                       </li>
                       <li>
                         <span className="text-lg font-medium">
                           Étudiant à l'origine de la demande :
                         </span>{" "}
-                        {data[actualLoanIndex].student_id}
+                        <span className="text-muted-foreground">
+                          {data[actualLoanIndex].student_id}
+                        </span>
+                      </li>
+                      <li>
+                        <span className="text-lg font-medium">
+                          Identifiant de l'emprunt :
+                        </span>{" "}
+                        <span className="text-muted-foreground">
+                          {data[actualLoanIndex].id}
+                        </span>
                       </li>
                       {/* <li>
                         <span className="text-lg font-medium">
@@ -266,9 +340,11 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
                         <span className="text-lg font-medium">
                           Date de création :
                         </span>{" "}
-                        {moment(data[actualLoanIndex].creation_date).format(
-                          "L"
-                        )}
+                        <span className="text-muted-foreground">
+                          {moment(data[actualLoanIndex].creation_date).format(
+                            "L"
+                          )}
+                        </span>
                       </li>
                       {!loading && (
                         <>
@@ -316,43 +392,84 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
 
                     <Separator className="my-5" />
 
-                    {actualLoanProducts && (
-                      <p className="font-medium text-lg mb-2">
-                        {actualLoanProducts.length} élément
-                        {actualLoanProducts.length == 1 ? "" : "s"}
-                      </p>
+                    {actualLoanProducts?.filter((_) => _.quantity) && (
+                      <h3 className="font-medium text-lg mb-2">
+                        {
+                          actualLoanProducts?.filter((_) => _.quantity !== 0)
+                            .length
+                        }{" "}
+                        équipement
+                        {actualLoanProducts?.filter((_) => _.quantity !== 0)
+                          .length == 1
+                          ? ""
+                          : "s"}
+                      </h3>
                     )}
 
                     {loading ? (
                       <Spinner className="mx-auto" />
                     ) : (
-                      actualLoanProducts &&
-                      actualLoanProducts?.length > 0 && (
+                      actualLoanProducts?.filter((_) => _.quantity !== 0) &&
+                      actualLoanProducts?.filter((_) => _.quantity !== 0)
+                        .length > 0 && (
                         <DataTable
                           setActualLoanProducts={setActualLoanProducts}
                           data={actualLoanProducts}
                         />
                       )
                     )}
+
+                    <Separator className="my-5" />
+
+                    <h3 className="font-medium text-lg mb-2">
+                      Commentaire (facultatif)
+                    </h3>
+                    <textarea
+                      value={actualLoanComment}
+                      onChange={(e) => setActualLoanComment(e.target.value)}
+                      className="w-full border rounded px-3 py-2 min-h-24"
+                      placeholder="Ajoutez un commentaire..."
+                    />
                   </CardContent>
                 </Card>
               </>
             )}
 
+            {requestLoading && (
+              <div className="fixed bottom-[45vh] self-center">
+                <Spinner className="size-7" />
+              </div>
+            )}
+
             {data.length > 0 && (
-              <div className="absolute bottom-10 self-center flex gap-2 items-center">
+              <div className="fixed bottom-10 self-center flex gap-2 items-center">
                 <Button
                   variant="outline"
                   size={"sm"}
                   onClick={handleGoBackward}
-                  disabled={actualLoanIndex === null || actualLoanIndex <= 0}
+                  disabled={
+                    actualLoanIndex === null ||
+                    actualLoanIndex <= 0 ||
+                    requestLoading
+                  }
                 >
                   <MoveLeftIcon />
                 </Button>
-                <Button onClick={handleRefuse} variant={"destructive"}>
+                <Button
+                  disabled={requestLoading || loading}
+                  onClick={handleRefuse}
+                  variant={"destructive"}
+                >
                   Refuser
                 </Button>
-                <Button onClick={handleValidate} variant={"validate"}>
+                {/* <Button onClick={handleRefuse} variant={"destructive"}>
+                  Uniquement envoyer le commentaire
+                </Button> */}
+                <Button
+                  disabled={requestLoading || loading}
+                  onClick={handleValidate}
+                  variant={"validate"}
+                >
                   Valider
                 </Button>
                 <Button
@@ -361,7 +478,8 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
                   onClick={handleGoForward}
                   disabled={
                     actualLoanIndex === null ||
-                    actualLoanIndex === data.length - 1
+                    actualLoanIndex === data.length - 1 ||
+                    requestLoading
                   }
                 >
                   <MoveRightIcon />

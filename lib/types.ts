@@ -8,7 +8,7 @@ export type User = {
   /** nombre de demandes d'emprunt validées */
   accepted_requests?: number | null;
   /** nombre de demandes d'emprunt refusées */
-  refused_requests?: number | null;
+  denied_requests?: number | null;
 };
 
 export type Course = {
@@ -22,6 +22,12 @@ export type NavPage = {
   // icon: TablerIcon;
   icon: string;
   group?: number;
+};
+
+export type Copy = {
+  id: number;
+  serial_number: number;
+  running_state: "borrowed" | "damaged" | "available";
 };
 
 export type Product = {
@@ -38,6 +44,8 @@ export type Product = {
   id: number;
 
   quantity?: number;
+
+  copies_list?: Copy[];
 };
 
 export type Category = {
@@ -56,7 +64,12 @@ export type Project = {
   team_leader_id: number;
 };
 
-export type LoanStatus = "active" | "done" | undefined;
+export type LoanStatus =
+  | "to_collect"
+  | "active"
+  | "done"
+  | "denied"
+  | undefined;
 
 export type RequestStatus = "pending" | "processed";
 
@@ -90,4 +103,8 @@ export type Loan = {
 
   wished_start_date?: Date;
   wished_end_date?: Date;
+
+  comment?: string;
+  manager_id?: number;
+  manager_email?: string;
 };

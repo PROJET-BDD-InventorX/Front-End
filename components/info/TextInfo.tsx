@@ -7,11 +7,15 @@ export default function TextInfo({
   text,
   linkToHref,
   linkToText,
+  footer1,
+  footer2,
 }: {
   title: string;
   text: string;
   linkToHref?: string;
   linkToText?: string;
+  footer1?: string;
+  footer2?: string;
 }) {
   return (
     <SectionCards>
@@ -29,6 +33,8 @@ export default function TextInfo({
               {linkToText || "En savoir plus"}
             </Link>
           )}
+          {footer1 && <p className="mt-2 text-muted-foreground">{footer1}</p>}
+          {footer2 && <p className="mt-4 text-muted-foreground">{footer2}</p>}
         </CardContent>
       </Card>
     </SectionCards>

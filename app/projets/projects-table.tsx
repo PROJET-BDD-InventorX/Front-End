@@ -37,13 +37,18 @@ import { Button } from "@/components/ui/button";
 import { MoreVerticalIcon } from "lucide-react";
 import { handleAddToClipboard } from "@/lib/utils";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export function DataTable({ data }: { data: Project[] }) {
   const [showAlertDialog, setShowAlertDialog] = useState<boolean>(false);
 
+  const router = useRouter();
+
   const handleSendEmailToTeamLeader = (team_leader_id: number) => {};
 
-  const handleSeeStudentsList = (project_id: number) => {};
+  const handleSeeStudentsList = (project_id: number) => {
+    router.push(`/projets/${project_id}`);
+  };
 
   const handleCopyID = (id: number) => {
     handleAddToClipboard(id.toString()).then(() => {

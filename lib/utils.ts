@@ -102,10 +102,41 @@ export async function fetchJsonWithErrorDetail(
 export const loanLabelFormatter = (status: LoanStatus | RequestStatus) => {
   switch (status) {
     case "processed":
+      return "Traité";
+    case "pending":
       return "En attente";
     case "done":
       return "Terminé";
+    case "active":
+      return "En cours";
+    case "denied":
+      return "Refusé";
+    case "to_collect":
+      return "À récupérer";
     default:
       return status;
   }
+};
+
+export const getGitAvatarUrl = (first_name: string) => {
+  let username = "";
+
+  switch (first_name.toLowerCase()) {
+    case "mathias":
+      username = "mbartolas7";
+      break;
+    case "adrien":
+      username = "adriponcelet";
+      break;
+    case "romain":
+      username = "Baubow";
+      break;
+    case "alexandre":
+      username = "ToussaintAlexandre620";
+      break;
+    default:
+      return ``;
+  }
+
+  return `https://github.com/${username}.png`;
 };

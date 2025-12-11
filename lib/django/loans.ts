@@ -77,3 +77,64 @@ export const getLoan = async (id: number, signal?: AbortSignal) => {
     throw new Error(loanRes.errorDetail || "Could not fetch loan data");
   }
 };
+
+export const makeLoanActive = async (id: number) => {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("auth_token")?.value;
+
+  const loanFetch = fetchJsonWithErrorDetail(
+    `${process.env.NEXT_PUBLIC_BASE_ROUTE}/loans/make_active/${id}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const [loanRes] = await Promise.all([loanFetch]);
+
+  if (loanRes.ok) {
+    const { data: loanData } = loanRes;
+    console.log("loanRes in getLoan: ", loanData);
+
+    return loanData;
+  } else {
+    throw new Error(loanRes.errorDetail || "Could not fetch loan data");
+  }
+};
+
+export const makeLoanReturned = async ({
+  id,
+  damaged_copies,
+}: {
+  id: number;
+  damaged_copies: number[];
+}) => {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("auth_token")?.value;
+
+  const loanFetch = fetchJsonWithErrorDetail(
+    `${process.env.NEXT_PUBLIC_BASE_ROUTE}/loans/return/${id}`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ damaged_copies }),
+    }
+  );
+
+  const [loanRes] = await Promise.all([loanFetch]);
+
+  if (loanRes.ok) {
+    const { data: loanData } = loanRes;
+    console.log("loanRes in getLoan: ", loanData);
+
+    return loanData;
+  } else {
+    throw new Error(loanRes.errorDetail || "Could not fetch loan data");
+  }
+};

@@ -25,7 +25,7 @@ import {
 import { useContext } from "react";
 import { UserPublicDataContext } from "@/app/providers";
 import { Spinner } from "./ui/spinner";
-import { logOut } from "@/lib/utils";
+import { getGitAvatarUrl, logOut } from "@/lib/utils";
 import Link from "next/link";
 
 export function NavUser() {
@@ -60,9 +60,9 @@ export function NavUser() {
                 size="lg"
                 className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
               >
-                <Avatar className="h-8 w-8 rounded-lg grayscale">
+                <Avatar className="h-8 w-8 rounded-lg">
                   <AvatarImage
-                    src={"https://github.com/mbartolas7.png"}
+                    src={getGitAvatarUrl(first_name)}
                     alt={`${first_name} + ${last_name}`}
                   />
                   <AvatarFallback className="rounded-lg">
@@ -90,7 +90,7 @@ export function NavUser() {
                 <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                   <Avatar className="h-8 w-8 rounded-lg">
                     <AvatarImage
-                      src={"https://github.com/mbartolas7.png"}
+                      src={getGitAvatarUrl(first_name)}
                       alt={`${first_name} + ${last_name}`}
                     />
                     <AvatarFallback className="rounded-lg">

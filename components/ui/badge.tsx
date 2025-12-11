@@ -19,7 +19,7 @@ const badgeVariants = cva(
           "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
         success:
           "border-transparent bg-validate text-primary-foreground [a&]:hover:bg-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-100",
-        pending:
+        warning:
           "border-transparent bg-warning text-primary-foreground [a&]:hover:bg-amber-200 dark:bg-amber-500/20 dark:text-amber-100",
       },
     },

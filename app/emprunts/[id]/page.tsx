@@ -31,9 +31,20 @@ export default async function Page({
     }
   );
 
-  const [loanRes] = await Promise.all([loanFetch]);
+  const itemsFetch = fetchJsonWithErrorDetail(
+    `${process.env.NEXT_PUBLIC_BASE_ROUTE}/items/loan/${id}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
 
-  if (!loanRes.ok) {
+  const [loanRes, itemsRes] = await Promise.all([loanFetch, itemsFetch]);
+
+  if (!loanRes.ok || !itemsRes.ok) {
     return (
       <>
         <SiteHeader />
@@ -41,7 +52,9 @@ export default async function Page({
         <MainContainer>
           <TextError
             text="Impossible de récupérer les emprunts pour le moment. Veuillez réessayer plus tard."
-            error={loanRes.errorDetail || "Erreur inconnue"}
+            error={
+              loanRes.errorDetail || itemsRes.errorDetail || "Erreur inconnue"
+            }
           />
         </MainContainer>
       </>
@@ -49,6 +62,7 @@ export default async function Page({
   }
 
   const { data: loan } = loanRes;
+  const { data: productsWithCopies } = itemsRes;
 
   const { project_id } = loan;
 
@@ -86,8 +100,5 @@ export default async function Page({
 
   const { data: project } = projectRes;
 
-  console.log(loan);
-  console.log(project);
-
-  return <Content data={{ loan, project }} />;
+  return <Content data={{ loan, project, productsWithCopies }} />;
 }

@@ -8,15 +8,31 @@ export default function StatusBadge({
   status: RequestStatus | LoanStatus;
 }) {
   const variant = () => {
+    // switch (status) {
+    //   case "processed":
+    //     return "success";
+    //   case "pending":
+    //     return "pending";
+    //   case "done":
+    //     return "default";
+    //   case "active":
+    //     return "outline";
+    //   default:
+    //     return "outline";
+    // }
     switch (status) {
       case "processed":
-        return "success";
+        return "default";
       case "pending":
-        return "pending";
-      // case "REJECTED":
-      //     return "destructive";
-      // case "RETURNED":
-      //     return "default";
+        return "outline";
+      case "done":
+        return "success";
+      case "active":
+        return "outline";
+      case "denied":
+        return "destructive";
+      case "to_collect":
+        return "warning";
       default:
         return "outline";
     }

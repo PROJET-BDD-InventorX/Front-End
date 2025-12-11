@@ -13,7 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
-import { Loan, Project } from "@/lib/types";
+import { Loan, Product, Project } from "@/lib/types";
 import moment from "moment";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -24,10 +24,11 @@ import StatusBadge from "@/components/statusBadge";
 type Data = {
   loan: Loan;
   project: Project;
+  productsWithCopies: Product[];
 };
 
 export default function Page({ data }: { data: Data }) {
-  const { loan, project } = data;
+  const { loan, project, productsWithCopies } = data;
 
   const userPublicDataContext = useContext(UserPublicDataContext);
 
@@ -72,18 +73,16 @@ export default function Page({ data }: { data: Data }) {
     loan_status,
     student_id,
     id,
+    comment,
+    manager_id,
+    manager_email,
   } = loan;
 
   const { team_leader_id, description } = project;
 
   return (
     <>
-      <SiteHeader
-        rightCorner={
-          // <Badge variant={"default"}>{loanLabelFormatter(status)}</Badge>
-          <StatusBadge status={request_status} />
-        }
-      />
+      <SiteHeader rightCorner={<StatusBadge status={request_status} />} />
       <div className="flex flex-1 flex-col">
         <div className="@container/main flex flex-1 flex-col gap-2">
           <div className="dashboard-x-padding flex flex-col gap-4 py-4 md:gap-6 md:py-6">
@@ -91,16 +90,16 @@ export default function Page({ data }: { data: Data }) {
             <SectionCards>
               <Card className="@container/card">
                 <CardHeader>
-                  <CardTitle>Informations</CardTitle>
+                  <CardTitle>Étudiants</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ul>
-                    <li>
+                    {/* <li>
                       <span className="font-medium">Statut :</span>{" "}
                       <span className="text-muted-foreground">
                         {loanLabelFormatter(request_status)}
                       </span>
-                    </li>
+                    </li> */}
                     {/* <li>
                       <span className="font-medium">Nombre d'articles :</span>{" "}
                       {items_quantity}
@@ -114,7 +113,9 @@ export default function Page({ data }: { data: Data }) {
                       </span>
                     </li>
                     <li>
-                      <span className="font-medium">Chef de projet :</span>{" "}
+                      <span className="font-medium">
+                        Étudiant chef de projet :
+                      </span>{" "}
                       <span className="text-muted-foreground">
                         {team_leader_id}
                       </span>
@@ -150,13 +151,42 @@ export default function Page({ data }: { data: Data }) {
                     <li>
                       <span className="font-medium">Date de début :</span>{" "}
                       <span className="text-muted-foreground">
-                        {start_date ? moment(start_date).format("L LT") : "-"}
+                        {start_date ? moment(start_date).format("L") : "-"}
                       </span>
                     </li>
                     <li>
                       <span className="font-medium">Date de fin :</span>{" "}
                       <span className="text-muted-foreground">
-                        {end_date ? moment(end_date).format("L LT") : "-"}
+                        {end_date ? moment(end_date).format("L") : "-"}
+                      </span>
+                    </li>
+                  </ul>
+                </CardContent>
+              </Card>
+              <Card className="@container/card">
+                <CardHeader>
+                  <CardTitle>Traitement de la demande</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ul>
+                    <li>
+                      <span className="font-medium">Statut :</span>{" "}
+                      <span className="text-muted-foreground">
+                        {loanLabelFormatter(request_status)}
+                      </span>
+                    </li>
+                    <li>
+                      <span className="font-medium">
+                        Responsable ayant traité la demande :
+                      </span>{" "}
+                      <span className="text-muted-foreground">
+                        {manager_id} - {manager_email}
+                      </span>
+                    </li>
+                    <li>
+                      <span className="font-medium">Commentaire :</span>{" "}
+                      <span className="text-muted-foreground">
+                        {comment ?? "Aucun commentaire"}
                       </span>
                     </li>
                   </ul>
@@ -169,7 +199,7 @@ export default function Page({ data }: { data: Data }) {
                 {items_quantity ?? 0} élément
                 {items_quantity == 1 ? "" : "s"}
               </p>
-              <DataTable data={loan.items} />
+              <DataTable data={{ products: loan.items, productsWithCopies }} />
             </div>
           </div>
         </div>

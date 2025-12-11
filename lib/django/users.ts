@@ -146,3 +146,35 @@ export const getStudent = async (id: number) => {
     );
   }
 };
+
+export const promoteUser = async (id: number) => {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("auth_token")?.value;
+
+  const userFetch = fetchJsonWithErrorDetail(
+    `${process.env.NEXT_PUBLIC_BASE_ROUTE}/users/promote`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ userid: id }),
+    }
+  );
+
+  const [userRes] = await Promise.all([userFetch]);
+
+  if (userRes.ok) {
+    const { data: userData } = userRes;
+
+    console.log("USER DATA IN SERVER ACTION : ", userData);
+
+    return userData;
+  } else {
+    // Not equal => throw an error
+    throw new Error(
+      userRes.errorDetail || "Impossible de promouvoir l'utilisateur"
+    );
+  }
+};

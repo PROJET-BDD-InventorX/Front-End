@@ -50,7 +50,9 @@ export function DataTable({ data }: { data: User[] | null }) {
     setShowAlertDialog2(true);
   };
 
-  const handleConfirmRemoveManager = () => {};
+  const handleConfirmRemoveManager = () => {
+    alert("Cette fonctionnalité n'est pas encore implémentée.");
+  };
 
   return (
     <div className="overflow-hidden rounded-md border px-5">
@@ -75,7 +77,7 @@ export function DataTable({ data }: { data: User[] | null }) {
               last_name,
               email,
               accepted_requests,
-              refused_requests,
+              denied_requests,
               id,
             } = user;
             return (
@@ -86,7 +88,7 @@ export function DataTable({ data }: { data: User[] | null }) {
                 <TableCell>{email}</TableCell>
 
                 <TableCell className="">{accepted_requests}</TableCell>
-                <TableCell className="">{refused_requests}</TableCell>
+                <TableCell className="">{denied_requests}</TableCell>
 
                 <TableCell className="text-right">
                   <DropdownMenu modal={false}>

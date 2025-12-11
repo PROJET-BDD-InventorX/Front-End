@@ -6,8 +6,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Loan, Project } from "@/lib/types";
-import { useContext, useState } from "react";
+import { Copy, Loan, LoanStatus, Product, Project } from "@/lib/types";
+import { useContext, useEffect, useState } from "react";
 import { UserPublicDataContext } from "@/app/providers";
 import { Badge } from "@/components/ui/badge";
 
@@ -41,6 +41,18 @@ import {
 import { getStudent } from "@/lib/django/users";
 import { getProject } from "@/lib/django/projects";
 import StatusBadge from "@/components/statusBadge";
+import { makeLoanActive, makeLoanReturned } from "@/lib/django/loans";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { getCopiesByLoan } from "@/lib/django/items";
+import { Spinner } from "@/components/ui/spinner";
 
 export function DataTable({ data }: { data: Loan[] }) {
   const userPublicDataContext = useContext(UserPublicDataContext);
@@ -52,6 +64,15 @@ export function DataTable({ data }: { data: Loan[] }) {
   const { status } = userPublicData ?? {};
 
   const [showAlertDialog, setShowAlertDialog] = useState<boolean>(false);
+  const [showDialog, setShowDialog] = useState<boolean>(false);
+
+  const [selectedLoanID, setSelectedLoanID] = useState<number | null>(null);
+  const [selectedLoanItems, setSelectedLoanItems] = useState<Product[]>([]);
+  const [selectedDamagedCopies, setSelectedDamagedCopies] = useState<number[]>(
+    []
+  );
+
+  const [loading, setLoading] = useState<boolean>(false);
 
   const router = useRouter();
 
@@ -94,6 +115,109 @@ export function DataTable({ data }: { data: Loan[] }) {
     return project.team_leader_id;
   };
 
+  const handleMakeLoanActive = async (loanID: number) => {
+    makeLoanActive(loanID)
+      .then(() => {
+        window.location.reload();
+      })
+      .catch((error) => alert(error));
+  };
+
+  const handleMakeLoanReturned = async (loanID: number) => {
+    if (loanID !== null) {
+      setShowDialog(true);
+      setLoading(true);
+      setSelectedLoanID(loanID);
+
+      await getCopiesByLoan(loanID)
+        .then((items) => {
+          setSelectedLoanItems(items);
+          setLoading(false);
+        })
+        .catch((error) => {
+          alert(error);
+        });
+    }
+  };
+
+  const handleSelectCopy = (copyId: number) => {
+    setSelectedDamagedCopies((prev) =>
+      prev.includes(copyId)
+        ? prev.filter((id) => id !== copyId)
+        : [...prev, copyId]
+    );
+  };
+
+  const CopiesList = () => {
+    return (
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 justify-between my-5">
+        {selectedLoanItems.map((item, index) => {
+          const { name } = item;
+          return (
+            <div key={index} className="flex flex-col gap-2">
+              <b>
+                {name} (ID : {item.id})
+              </b>
+              <ul className="flex flex-col gap-1">
+                {item.copies_list?.map((copy) => {
+                  const { id, serial_number } = copy;
+                  return (
+                    <li key={id} className="flex gap-2">
+                      <Button
+                        onClick={() => handleSelectCopy(id)}
+                        variant={"ghost"}
+                        size={"sm"}
+                      >
+                        {selectedDamagedCopies.includes(id) && (
+                          <span className="text-blue-500">✓</span>
+                        )}
+                        <span>ID : </span> {id}, <span>Numéro de Série : </span>{" "}
+                        {serial_number}
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const handleConfirmMakeLoanReturned = async () => {
+    if (selectedLoanID === null) return;
+
+    await makeLoanReturned({
+      id: selectedLoanID,
+      damaged_copies: selectedDamagedCopies,
+    })
+      .then(() => {
+        window.location.reload();
+      })
+      .catch((error) => alert(error));
+  };
+
+  useEffect(() => {
+    if (showDialog === false) {
+      setSelectedDamagedCopies([]);
+      setSelectedLoanID(null);
+      setTimeout(() => {
+        setSelectedLoanItems([]);
+      }, 200);
+    }
+  }, [showDialog]);
+
+  const isDelayed = (end_date: Date, loan_status: LoanStatus) => {
+    const currentDate = new Date();
+    const endDate = new Date(end_date);
+
+    if (!end_date) return false;
+    if (loan_status == "done") return false;
+
+    return endDate < currentDate;
+  };
+
   return (
     <div className="overflow-hidden rounded-md border px-5">
       <Table>
@@ -101,7 +225,8 @@ export function DataTable({ data }: { data: Loan[] }) {
           <TableRow className="*:font-bold">
             <TableHead>Projet</TableHead>
             <TableHead>Cours</TableHead>
-            <TableHead>Statut</TableHead>
+            <TableHead>Statut de Validation</TableHead>
+            <TableHead>Statut de l'Emprunt</TableHead>
             <TableHead>Date de Création</TableHead>
             <TableHead>Date de Début</TableHead>
             <TableHead>Date de Fin</TableHead>
@@ -126,11 +251,23 @@ export function DataTable({ data }: { data: Loan[] }) {
             } = loan;
 
             return (
-              <TableRow key={index}>
+              <TableRow
+                key={index}
+                className={`${
+                  isDelayed(end_date, loan_status) && "bg-red-100 animate-pulse"
+                }`}
+              >
                 <TableCell className="font-medium">{project_title}</TableCell>
                 <TableCell className="font-medium">{course_name}</TableCell>
                 <TableCell>
                   <StatusBadge status={request_status} />
+                </TableCell>
+                <TableCell>
+                  {request_status == "pending" ? (
+                    "-"
+                  ) : (
+                    <StatusBadge status={loan_status} />
+                  )}
                 </TableCell>
                 {/* Date de création */}
                 <TableCell>
@@ -181,6 +318,33 @@ export function DataTable({ data }: { data: Loan[] }) {
                       {status == "manager" && (
                         <>
                           <DropdownMenuSeparator />
+
+                          {request_status == "processed" &&
+                            (loan_status == "to_collect" ||
+                              loan_status == "active") && (
+                              <>
+                                <DropdownMenuGroup>
+                                  {loan_status == "to_collect" && (
+                                    <DropdownMenuItem
+                                      onSelect={() => handleMakeLoanActive(id)}
+                                    >
+                                      Marquer l'emprut comme "Emprunté"
+                                    </DropdownMenuItem>
+                                  )}
+                                  {loan_status == "active" && (
+                                    <DropdownMenuItem
+                                      onSelect={() =>
+                                        handleMakeLoanReturned(id)
+                                      }
+                                    >
+                                      Marquer l'emprunt comme "Retourné"
+                                    </DropdownMenuItem>
+                                  )}
+                                </DropdownMenuGroup>
+
+                                <DropdownMenuSeparator />
+                              </>
+                            )}
 
                           <DropdownMenuGroup>
                             <DropdownMenuItem
@@ -253,6 +417,31 @@ export function DataTable({ data }: { data: Loan[] }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Return Dialog */}
+      <Dialog open={showDialog} onOpenChange={setShowDialog}>
+        <DialogContent className="max-w-[425px] md:max-w-[800px] flex flex-col max-h-[80vh]">
+          <DialogHeader>
+            <DialogTitle>Des exemplaires sont-ils endommagés ?</DialogTitle>
+            <DialogDescription>
+              Sélectionnez les exemplaires endommagés parmi ceux retournés. Si
+              aucun n'est endommagé, laissez la liste vide. Cliquez sur
+              "Enregistrer" pour confirmer le retour des exemplaires.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-1 overflow-y-auto pr-4">
+            {loading ? <Spinner className="mx-auto my-10" /> : CopiesList()}
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="outline">Annuler</Button>
+            </DialogClose>
+            <Button onClick={handleConfirmMakeLoanReturned} type="submit">
+              Enregistrer
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

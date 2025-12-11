@@ -2,18 +2,34 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { IconPhoto } from "@tabler/icons-react";
 
-import { Product } from "@/lib/types";
+import { Copy, Product } from "@/lib/types";
 
 // On stocke les id et les quantités des produits sélectionnés dans le contexte
 // Par contre, on affiche les données complètes des produits passées en props, que l'on envoie dans un state afin de modifier l'affichage au besoin
 
-export function DataTable({ data }: { data: Product[] }) {
+export function DataTable({
+  data,
+}: {
+  data: { products: Product[]; productsWithCopies: Product[] };
+}) {
+  const { products, productsWithCopies } = data;
+
+  const getCopies = (productID: number) => {
+    const index = productsWithCopies.findIndex((_) => _.id === productID);
+
+    return (
+      productsWithCopies[index]?.copies_list
+        ?.map((copy: Copy) => copy.serial_number + ` (ID: ${copy.id})`)
+        .join(", ") || "Aucune copie"
+    );
+  };
+
   return (
     <div className="overflow-hidden rounded-md border px-5">
       <Table>
         <TableBody>
-          {data.map((product, index) => {
-            const { name, description, category_name, id, quantity } = product;
+          {products.map((product, index) => {
+            const { name, category_name, id, quantity } = product;
 
             return (
               <TableRow key={id}>
@@ -25,7 +41,7 @@ export function DataTable({ data }: { data: Product[] }) {
                 <TableCell className="@sm/main:max-w-[200px] @xl/main:max-w-[250px]">
                   <p className="font-semibold text-[1rem]">{name}</p>
                   <p className="text-muted-foreground truncate">
-                    {description}
+                    Numéros de séries : {getCopies(id)}
                   </p>
                 </TableCell>
                 <TableCell>

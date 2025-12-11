@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
       fullUrl: true, // optionnel, pour voir l’URL complète
     },
   },
+  devIndicators: false,
 };
 
 export default nextConfig;

@@ -4,7 +4,7 @@ import { SectionCards } from "@/components/section-cards";
 import { SiteHeader } from "@/components/site-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { UserPublicDataContext } from "../providers";
 import { notFound } from "next/navigation";
 import TextInfo from "@/components/info/TextInfo";
@@ -12,6 +12,17 @@ import { User } from "@/lib/types";
 import { DataTable } from "./users-table";
 import { Button } from "@/components/ui/button";
 import { UserPlusIcon } from "lucide-react";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { promoteUser } from "@/lib/django/users";
 
 type Data = {
   managers: User[];
@@ -21,6 +32,8 @@ export default function Page({ data }: { data: Data }) {
   const { managers } = data;
 
   const userPublicDataContext = useContext(UserPublicDataContext);
+  const [showDialog, setShowDialog] = useState<boolean>(false);
+  const [userIdInput, setUserIdInput] = useState<string>("");
 
   if (!userPublicDataContext)
     return (
@@ -53,7 +66,19 @@ export default function Page({ data }: { data: Data }) {
 
   const { status } = userPublicData || {};
 
-  const handleAddUserToManagers = () => {};
+  const handleAddUserToManagers = () => {
+    setShowDialog(true);
+    setUserIdInput("");
+  };
+
+  const handlePromoteUser = async () => {
+    if (userIdInput.trim()) {
+      await promoteUser(parseInt(userIdInput)).catch((err) => {
+        alert(err);
+      });
+      setShowDialog(false);
+    }
+  };
 
   if (status == undefined)
     return (
@@ -79,13 +104,13 @@ export default function Page({ data }: { data: Data }) {
 
             <div className="">
               <div className="flex justify-between items-center">
-                <p className="font-medium text-lg mb-2">
+                <h3 className="font-medium text-lg mb-2">
                   {managers.length} utilisateur
                   {managers.length == 1 ? "" : "s"}
-                </p>
+                </h3>
 
                 <Button
-                  onSelect={handleAddUserToManagers}
+                  onClick={handleAddUserToManagers}
                   size={"sm"}
                   variant={"ghost"}
                 >
@@ -97,6 +122,34 @@ export default function Page({ data }: { data: Data }) {
           </div>
         </div>
       </div>
+
+      {/* Add Manager Dialog */}
+      <Dialog open={showDialog} onOpenChange={setShowDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Promouvoir un utilisateur</DialogTitle>
+            <DialogDescription>
+              Entrez l'ID de l'utilisateur que vous souhaitez promouvoir en tant
+              que responsable.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <Input
+              placeholder="ID de l'utilisateur"
+              value={userIdInput}
+              onChange={(e) => setUserIdInput(e.target.value)}
+            />
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="outline">Annuler</Button>
+            </DialogClose>
+            <Button onClick={handlePromoteUser} variant="default">
+              Promouvoir
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
