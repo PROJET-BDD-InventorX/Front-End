@@ -64,6 +64,9 @@ export default async function Page({
   const { data: loan } = loanRes;
   const { data: productsWithCopies } = itemsRes;
 
+  console.log("LOAN RES : ", loan);
+  console.log("PRODUCTSWITHCOPIES : ", productsWithCopies);
+
   const { project_id } = loan;
 
   const projectFetch = fetchJsonWithErrorDetail(

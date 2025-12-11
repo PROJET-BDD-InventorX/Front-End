@@ -165,9 +165,9 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
     }
   };
 
-  const handleRefuse = () => {
-    // handleRemoveLoanFromList();
-    reviewRequest({
+  const handleRefuse = async () => {
+    setRequestLoading(true);
+    await reviewRequest({
       id: data[actualLoanIndex].id,
       data: {
         decision: "denied",
@@ -182,6 +182,7 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
       .catch((error) => {
         alert(error);
       });
+    setRequestLoading(false);
   };
 
   const handleValidate = async () => {
@@ -192,7 +193,7 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
     //   }))
     // );
     setRequestLoading(true);
-    reviewRequest({
+    await reviewRequest({
       id: data[actualLoanIndex].id,
       data: {
         decision: "validated",
@@ -206,12 +207,12 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
       },
     })
       .then(() => {
-        setRequestLoading(false);
         handleRemoveLoanFromList();
       })
       .catch((error) => {
         alert(error);
       });
+    setRequestLoading(false);
   };
 
   if (status == undefined)

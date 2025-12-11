@@ -82,7 +82,16 @@ export default function Page({ data }: { data: Data }) {
 
   return (
     <>
-      <SiteHeader rightCorner={<StatusBadge status={request_status} />} />
+      <SiteHeader
+        rightCorner={
+          <div className="flex gap-2">
+            <StatusBadge status={request_status} />
+            {request_status !== "pending" && (
+              <StatusBadge status={loan_status} />
+            )}
+          </div>
+        }
+      />
       <div className="flex flex-1 flex-col">
         <div className="@container/main flex flex-1 flex-col gap-2">
           <div className="dashboard-x-padding flex flex-col gap-4 py-4 md:gap-6 md:py-6">
@@ -170,9 +179,17 @@ export default function Page({ data }: { data: Data }) {
                 <CardContent>
                   <ul>
                     <li>
-                      <span className="font-medium">Statut :</span>{" "}
+                      <span className="font-medium">
+                        Statut de validation :
+                      </span>{" "}
                       <span className="text-muted-foreground">
                         {loanLabelFormatter(request_status)}
+                      </span>
+                    </li>
+                    <li>
+                      <span className="font-medium">Statut de l'emprunt :</span>{" "}
+                      <span className="text-muted-foreground">
+                        {loanLabelFormatter(loan_status)}
                       </span>
                     </li>
                     <li>

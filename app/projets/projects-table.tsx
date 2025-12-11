@@ -38,14 +38,40 @@ import { MoreVerticalIcon } from "lucide-react";
 import { handleAddToClipboard } from "@/lib/utils";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { getStudent } from "@/lib/django/users";
 
 export function DataTable({ data }: { data: Project[] }) {
   const [showAlertDialog, setShowAlertDialog] = useState<boolean>(false);
 
   const router = useRouter();
 
-  const handleSendEmailToTeamLeader = (team_leader_id: number) => {};
-
+  const handleSendMail = (
+    studentID: number,
+    projectID: number,
+    projectTitle: string,
+    courseName: string
+  ) => {
+    getStudent(studentID)
+      .then((res) => {
+        const studentEmail = res?.email;
+        router.push(
+          "mailto:" +
+            studentEmail +
+            "?subject=Concernant votre projet : " +
+            projectTitle +
+            "&body=Bonjour,%0D%0A%0D%0AVotre projet '" +
+            projectTitle +
+            "' pour le cours de '" +
+            courseName +
+            "' (ID: " +
+            projectID +
+            ") nécessite votre attention.%0D%0A%0D%0ACordialement,%0D%0AL'équipe InventorX"
+        );
+      })
+      .catch((error) => {
+        alert(error);
+      });
+  };
   const handleSeeStudentsList = (project_id: number) => {
     router.push(`/projets/${project_id}`);
   };
@@ -71,7 +97,7 @@ export function DataTable({ data }: { data: Project[] }) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.map((product, index) => {
+          {data.map((project, index) => {
             const {
               title,
               description,
@@ -81,7 +107,7 @@ export function DataTable({ data }: { data: Project[] }) {
               course_name,
               team_leader_id,
               student_ids,
-            } = product;
+            } = project;
 
             return (
               <TableRow key={index}>
@@ -132,7 +158,12 @@ export function DataTable({ data }: { data: Project[] }) {
                       <DropdownMenuGroup>
                         <DropdownMenuItem
                           onSelect={() =>
-                            handleSendEmailToTeamLeader(team_leader_id!)
+                            handleSendMail(
+                              team_leader_id!,
+                              id,
+                              title,
+                              course_name
+                            )
                           }
                         >
                           Envoyer un mail au chef du groupe

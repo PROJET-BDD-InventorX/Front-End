@@ -142,6 +142,7 @@ export default function Page() {
     })
       .then((res) => console.log(res))
       .then(() => {
+        setSelectedProducts([]);
         router.replace("/equipements/demande-envoyee");
       })
       .catch((err) => alert(err));
