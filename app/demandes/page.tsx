@@ -6,7 +6,7 @@ import { fetchJsonWithErrorDetail } from "@/lib/utils";
 import { SiteHeader } from "@/components/site-header";
 import BackButton from "@/components/backButton";
 
-export default async function Page({}: {}) {
+export default async function Page() {
   const cookieStore = await cookies();
 
   const token = cookieStore.get("auth_token")?.value;

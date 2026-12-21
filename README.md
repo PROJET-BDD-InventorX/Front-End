@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# InventorX
 
-## Getting Started
+Web platform for managing university IoT equipment inventory, with real-time stock tracking and automated student loan requests.
 
-First, run the development server:
+> **[Read the full case study on my portfolio →](https://portfolio.mathias-bartolas.com/projects/inventorx)**
+
+![InventorX interface preview](https://cdn.sanity.io/images/j4llqih5/production/842dc021d4826b0e725a04cff0ef917a5b6e53ef-1800x1400.png)
+
+### Key Features
+
+- **Granular asset tracking:** Normalized relational schema (MCD/MLD) separating generic item types from individual physical units (`available`, `borrowed`, `damaged`).
+- **Role-based access control:** Students submit hardware loan requests per academic project; admins handle approvals and automated overdue return detection.
+- **Real-time stock visibility:** Live equipment availability across the ILIA department.
+
+### Tech Stack & Role
+
+- **Stack:** `Next.js` `TypeScript` `Tailwind CSS` `shadcn/ui` · `Django` `MySQL`
+- **Role:** UI/UX Design, Front-End Development & technical coordination _(Academic group project)_
+
+### Quick Start
+
+```bash
+git clone https://github.com/PROJET-BDD-InventorX/Front-End.git
+cd Front-End
+npm install
+```
+
+Create a `.env.local` file at the root of the project:
+
+```env
+NEXT_PUBLIC_BASE_ROUTE=http://localhost:8000/api
+```
+
+Then start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

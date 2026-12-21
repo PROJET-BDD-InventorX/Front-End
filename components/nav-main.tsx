@@ -46,6 +46,33 @@ export function NavMain() {
 
   const [loading, setLoading] = useState(true);
 
+  const status = context?.userPublicData?.status;
+
+  useEffect(() => {
+    if (!context) return;
+
+    const handleGetNavPages = async () => {
+      if (status !== "student") {
+        // If local status is different than students, get the pages from server action (to be sure of the user status)
+        const pages: NavPage[] = await getMenuPages();
+
+        // group 1:
+        const navPages1 = pages.filter((page) => page.group === 1);
+        setNavPages1(navPages1);
+
+        // group 2:
+        const navPages2 = pages.filter((page) => page.group === 2);
+        setNavPages2(navPages2);
+      } else {
+        setNavPages1(defaultPages);
+      }
+
+      setLoading(false);
+    };
+
+    handleGetNavPages();
+  }, []);
+
   if (!context) {
     return (
       <SidebarGroup>
@@ -53,32 +80,6 @@ export function NavMain() {
       </SidebarGroup>
     );
   }
-
-  const { userPublicData } = context;
-  const { status } = userPublicData || {};
-
-  useEffect(() => {
-    handleGetNavPages();
-  }, []);
-
-  const handleGetNavPages = async () => {
-    if (status !== "student") {
-      // If local status is different than students, get the pages from server action (to be sure of the user status)
-      const pages: NavPage[] = await getMenuPages();
-
-      // group 1:
-      const navPages1 = pages.filter((page) => page.group === 1);
-      setNavPages1(navPages1);
-
-      // group 2:
-      const navPages2 = pages.filter((page) => page.group === 2);
-      setNavPages2(navPages2);
-    } else {
-      setNavPages1(defaultPages);
-    }
-
-    setLoading(false);
-  };
 
   if (loading) return <Spinner className="self-center mt-5" />;
 

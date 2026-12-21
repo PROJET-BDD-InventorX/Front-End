@@ -36,6 +36,61 @@ export default function Page() {
 
   const router = useRouter();
 
+  const [project, setProject] = useState<Project | null>(null);
+  const [products, setProducts] = useState<Product[] | null>(null);
+
+  const [showCancelAlert, setShowCancelAlert] = useState(false);
+
+  const [loadingProject, setLoadingProject] = useState<boolean>(true);
+  const [loadingProducts, setLoadingProducts] = useState<boolean>(true);
+
+  const [wishedStartDate, setWishedStartDate] = useState<Date | null>(
+    new Date()
+  );
+  const [wishedEndDate, setWishedEndDate] = useState<Date | null>(null);
+
+  const currentProjectID = currentProjectIDContext?.currentProjectID;
+  const contextSelectedProducts = selectedProductsContext?.selectedProducts;
+
+  const getProjectData = () => {
+    // Get project data
+    fetch("/api/projects/" + currentProjectID)
+      .then((res) => res.json())
+      .then((data: Project) => {
+        setProject(data);
+        if (data.end_date) {
+          setWishedEndDate(new Date(data.end_date));
+        }
+        setLoadingProject(false);
+      });
+  };
+
+  useEffect(() => {
+    if (!contextSelectedProducts) return;
+    // Get products
+    fetch(`/api/items?ids=${contextSelectedProducts.map((p) => p.id).join(",")}`)
+      .then((res) => res.json())
+      .then((data) => {
+        setProducts(data);
+        setLoadingProducts(false);
+      });
+  }, []);
+
+  useEffect(() => {
+    if (currentProjectID === undefined) return;
+    // When current project ID changes, fetch new project data
+    setLoadingProject(true);
+    getProjectData();
+  }, [currentProjectID]);
+
+  useEffect(() => {
+    if (!contextSelectedProducts) return;
+    // When selected products change, check if empty
+    if (contextSelectedProducts.length === 0) {
+      router.replace("/equipements"); // Si le selectedProducts est mis à vide dans une autre fenêtre, on redirige l'utilisateur (sinon on a une liste de tous les produits de la db)
+    }
+  }, [contextSelectedProducts]);
+
   if (
     !selectedProductsContext ||
     !currentProjectIDContext ||
@@ -51,7 +106,7 @@ export default function Page() {
               <SectionCards>
                 <Card className="@container/card">
                   <CardHeader>
-                    <CardTitle>Page d'Envoi de la Demande</CardTitle>
+                    <CardTitle>Page d&apos;Envoi de la Demande</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
@@ -69,59 +124,9 @@ export default function Page() {
   }
 
   const { userPublicData } = userPublicDataContext;
-  const { currentProjectID } = currentProjectIDContext;
   const { selectedProducts, setSelectedProducts } = selectedProductsContext;
 
   const { status } = userPublicData ?? {};
-
-  const [project, setProject] = useState<Project | null>(null);
-  const [products, setProducts] = useState<Product[] | null>(null);
-
-  const [showCancelAlert, setShowCancelAlert] = useState(false);
-
-  const [loadingProject, setLoadingProject] = useState<boolean>(true);
-  const [loadingProducts, setLoadingProducts] = useState<boolean>(true);
-
-  const [wishedStartDate, setWishedStartDate] = useState<Date | null>(
-    new Date()
-  );
-  const [wishedEndDate, setWishedEndDate] = useState<Date | null>(null);
-
-  useEffect(() => {
-    // Get products
-    fetch(`/api/items?ids=${selectedProducts.map((p) => p.id).join(",")}`)
-      .then((res) => res.json())
-      .then((data) => {
-        setProducts(data);
-        setLoadingProducts(false);
-      });
-  }, []);
-
-  useEffect(() => {
-    // When current project ID changes, fetch new project data
-    setLoadingProject(true);
-    getProjectData();
-  }, [currentProjectID]);
-
-  useEffect(() => {
-    // When selected products change, check if empty
-    if (selectedProducts.length === 0) {
-      router.replace("/equipements"); // Si le selectedProducts est mis à vide dans une autre fenêtre, on redirige l'utilisateur (sinon on a une liste de tous les produits de la db)
-    }
-  }, [selectedProducts]);
-
-  const getProjectData = () => {
-    // Get project data
-    fetch("/api/projects/" + currentProjectID)
-      .then((res) => res.json())
-      .then((data: Project) => {
-        setProject(data);
-        if (data.end_date) {
-          setWishedEndDate(new Date(data.end_date));
-        }
-        setLoadingProject(false);
-      });
-  };
 
   const handleShowCancelAlert = () => {
     setShowCancelAlert(true);

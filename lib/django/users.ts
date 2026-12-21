@@ -35,8 +35,6 @@ export const signIn = async ({
   if (loginRes.ok) {
     const { access_token, ...userData } = loginRes.data;
 
-    console.log("USER DATA IN SERVER ACTION : ", userData);
-
     if (access_token) {
       cookieStore.set({
         name: "auth_token",
@@ -78,14 +76,9 @@ export const getUserData = async () => {
   const cookieStore = await cookies();
   const token = cookieStore.get("auth_token")?.value;
 
-  console.log("Getting user from cookie...");
-
   if (!token) {
-    console.log("No token has been found");
     return null;
   } else {
-    console.log("Token found : ", token);
-
     const userFetch = fetchJsonWithErrorDetail(
       `${process.env.NEXT_PUBLIC_BASE_ROUTE}/users/me`,
       {
@@ -101,16 +94,10 @@ export const getUserData = async () => {
     const [userRes] = await Promise.all([userFetch]);
 
     if (!userRes.ok) {
-      console.log(
-        "Failed to fetch user data : ",
-        userRes.errorDetail || "Unknown error"
-      );
       return null;
     }
 
     const { data: userData } = userRes;
-
-    console.log("userData from django : ", userData);
 
     return userData;
   }
@@ -135,8 +122,6 @@ export const getStudent = async (id: number) => {
 
   if (userRes.ok) {
     const { data: userData } = userRes;
-
-    console.log("USER DATA IN SERVER ACTION : ", userData);
 
     return userData;
   } else {
@@ -167,8 +152,6 @@ export const promoteUser = async (id: number) => {
 
   if (userRes.ok) {
     const { data: userData } = userRes;
-
-    console.log("USER DATA IN SERVER ACTION : ", userData);
 
     return userData;
   } else {

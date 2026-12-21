@@ -46,7 +46,7 @@ export default function Page({ data }: { data: Data }) {
               <SectionCards>
                 <Card className="@container/card">
                   <CardHeader>
-                    <CardTitle>Page d'Emprunts</CardTitle>
+                    <CardTitle>Page d&apos;Emprunts</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">

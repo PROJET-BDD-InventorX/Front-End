@@ -129,7 +129,7 @@ export default function Page({ data }: { data: Data }) {
           <DialogHeader>
             <DialogTitle>Promouvoir un utilisateur</DialogTitle>
             <DialogDescription>
-              Entrez l'ID de l'utilisateur que vous souhaitez promouvoir en tant
+              Entrez l&apos;ID de l&apos;utilisateur que vous souhaitez promouvoir en tant
               que responsable.
             </DialogDescription>
           </DialogHeader>

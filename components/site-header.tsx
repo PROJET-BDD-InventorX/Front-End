@@ -25,7 +25,7 @@ export function SiteHeader({
   let title: string | undefined;
 
   // Try to find exact match
-  let pathItem = pathnames.find((item) => item.path === pathname);
+  const pathItem = pathnames.find((item) => item.path === pathname);
 
   // If no exact match, try to match dynamic routes
   if (!pathItem) {

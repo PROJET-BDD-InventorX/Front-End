@@ -37,6 +37,16 @@ export default function Page({ data }: { data: Data }) {
   const currentProjectIDContext = useContext(CurrentProjectIDContext);
   const selectedProductsContext = useContext(SelectedProductsContext);
 
+  const [selectionMode, setSelectionMode] = useState<boolean>(false);
+
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  // Category ID de la catégorie sélectionnée
+  const [selectedCategory, setSelectedCategory] = useState<number | undefined>(
+    undefined
+  );
+  const [filteredProductsTrigger, setFilteredProductsTrigger] =
+    useState<number>(0);
+
   if (
     !currentProjectIDContext ||
     !selectedProductsContext ||
@@ -52,12 +62,12 @@ export default function Page({ data }: { data: Data }) {
               <SectionCards>
                 <Card className="@container/card">
                   <CardHeader>
-                    <CardTitle>Page d'Équipements</CardTitle>
+                    <CardTitle>Page d&apos;Équipements</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Vous verrez ici les différentes produits qu'il est
-                      possible d'emprunter.
+                      Vous verrez ici les différentes produits qu&apos;il est
+                      possible d&apos;emprunter.
                     </p>
                   </CardContent>
                 </Card>
@@ -67,16 +77,6 @@ export default function Page({ data }: { data: Data }) {
         </div>
       </>
     );
-
-  const [selectionMode, setSelectionMode] = useState<boolean>(false);
-
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  // Category ID de la catégorie sélectionnée
-  const [selectedCategory, setSelectedCategory] = useState<number | undefined>(
-    undefined
-  );
-  const [filteredProductsTrigger, setFilteredProductsTrigger] =
-    useState<number>(0);
 
   const { userPublicData } = userPublicDataContext;
   const { currentProjectID } = currentProjectIDContext;
@@ -180,7 +180,7 @@ export default function Page({ data }: { data: Data }) {
                       avant de continuer !
                     </p>
                     <p className="text-muted-foreground mt-2">
-                      Vous trouvez que ce message ne devrait pas s'afficher ?
+                      Vous trouvez que ce message ne devrait pas s&apos;afficher ?
                       Essayez de&nbsp;
                       <button
                         onClick={() => window.location.reload()}

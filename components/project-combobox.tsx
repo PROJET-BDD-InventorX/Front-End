@@ -31,16 +31,9 @@ export function ProjectCombobox() {
 
   const context = useContext(CurrentProjectIDContext);
 
-  if (!context)
-    return (
-      <div className="flex items-center justify-center">
-        <Spinner />
-      </div>
-    );
-
-  const { currentProjectID, setCurrentProjectID } = context;
-
   useEffect(() => {
+    if (!context) return;
+
     fetch("/api/projects", {
       method: "GET",
     })
@@ -53,6 +46,15 @@ export function ProjectCombobox() {
         alert(error);
       });
   }, []);
+
+  if (!context)
+    return (
+      <div className="flex items-center justify-center">
+        <Spinner />
+      </div>
+    );
+
+  const { currentProjectID, setCurrentProjectID } = context;
 
   const handleSetCurrentProject = (id: number) => {
     if (typeof id === "undefined") {

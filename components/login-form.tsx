@@ -22,16 +22,16 @@ export function LoginForm({
 }: React.ComponentProps<"div"> & { toggleAuth: () => void }) {
   const userPublicDataContext = useContext(UserPublicDataContext);
 
-  if (!userPublicDataContext) return <Spinner className="self-center" />;
-
-  const { setUserPublicData } = userPublicDataContext;
-
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
 
   const [showPassword, setShowPassword] = useState<boolean>(false);
+
+  if (!userPublicDataContext) return <Spinner className="self-center" />;
+
+  const { setUserPublicData } = userPublicDataContext;
 
   const login = async (e: React.FormEvent) => {
     e.preventDefault(); // !! prevent typeError : load failed

@@ -31,7 +31,7 @@ export default function Page({ data }: { data: Data }) {
               <SectionCards>
                 <Card className="@container/card">
                   <CardHeader>
-                    <CardTitle>Page de liste d'Étudiants</CardTitle>
+                    <CardTitle>Page de liste d&apos;Étudiants</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">

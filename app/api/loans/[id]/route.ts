@@ -31,10 +31,9 @@ export async function GET(
     }
 
     const data = await response.json();
-    console.log(data);
     return NextResponse.json(data);
-  } catch (error: any) {
-    if (error.name === "AbortError") {
+  } catch (error: unknown) {
+    if (error instanceof Error && error.name === "AbortError") {
       return NextResponse.json({ error: "Request cancelled" }, { status: 499 });
     }
     return NextResponse.json(

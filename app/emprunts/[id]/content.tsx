@@ -43,11 +43,11 @@ export default function Page({ data }: { data: Data }) {
               <SectionCards>
                 <Card className="@container/card">
                   <CardHeader>
-                    <CardTitle>Page de Détails d'un Emprunt</CardTitle>
+                    <CardTitle>Page de Détails d&apos;un Emprunt</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">
-                      Vous verrez ici les détails d'un emprunt.
+                      Vous verrez ici les détails d&apos;un emprunt.
                     </p>
                   </CardContent>
                 </Card>
@@ -187,7 +187,7 @@ export default function Page({ data }: { data: Data }) {
                       </span>
                     </li>
                     <li>
-                      <span className="font-medium">Statut de l'emprunt :</span>{" "}
+                      <span className="font-medium">Statut de l&apos;emprunt :</span>{" "}
                       <span className="text-muted-foreground">
                         {loanLabelFormatter(loan_status)}
                       </span>

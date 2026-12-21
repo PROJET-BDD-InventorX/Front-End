@@ -23,7 +23,7 @@ export default function Page() {
               <SectionCards>
                 <Card className="@container/card">
                   <CardHeader>
-                    <CardTitle>Page d'Emprunts</CardTitle>
+                    <CardTitle>Page d&apos;Emprunts</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground">

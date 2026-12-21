@@ -94,14 +94,14 @@ export function DataTable({ data }: { data: User[] }) {
                       align="end"
                     >
                       <DropdownMenuLabel className="leading-4.5!">
-                        Actions sur l'Utilisateur
+                        Actions sur l&apos;Utilisateur
                       </DropdownMenuLabel>
                       <DropdownMenuGroup>
                         <DropdownMenuItem onSelect={() => null}>
                           Envoyer un Mail à {first_name} {last_name}
                         </DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => handleCopyID(id)}>
-                          Copier l'Identifiant
+                          Copier l&apos;Identifiant
                         </DropdownMenuItem>
                       </DropdownMenuGroup>
                     </DropdownMenuContent>
@@ -119,7 +119,7 @@ export function DataTable({ data }: { data: User[] }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Identifiant Copié !</AlertDialogTitle>
             <AlertDialogDescription>
-              Vous pouvez dès maintenant coller l'identifiant où vous le
+              Vous pouvez dès maintenant coller l&apos;identifiant où vous le
               souhaitez.
             </AlertDialogDescription>
           </AlertDialogHeader>

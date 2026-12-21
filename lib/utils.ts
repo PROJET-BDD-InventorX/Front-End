@@ -32,12 +32,14 @@ export const handleAddToClipboard = async (text: string) => {
   await navigator.clipboard.writeText(text);
 };
 
-export function jsonToCsv(rows: any[]) {
+export function jsonToCsv(rows: object[]) {
   if (!rows.length) return "";
 
   const headers = Object.keys(rows[0]);
   const lines = rows.map((row) =>
-    headers.map((h) => JSON.stringify(row[h] ?? "")).join(",")
+    headers
+      .map((h) => JSON.stringify((row as Record<string, unknown>)[h] ?? ""))
+      .join(",")
   );
 
   return [headers.join(","), ...lines].join("\n");
@@ -72,7 +74,7 @@ export async function fetchJsonWithErrorDetail(
     const res = await fetch(url, options);
 
     const contentType = res.headers.get("content-type") || "";
-    let json: any = null;
+    let json = null;
 
     if (contentType.includes("application/json")) {
       json = await res.json();
@@ -116,27 +118,4 @@ export const loanLabelFormatter = (status: LoanStatus | RequestStatus) => {
     default:
       return status;
   }
-};
-
-export const getGitAvatarUrl = (first_name: string) => {
-  let username = "";
-
-  switch (first_name.toLowerCase()) {
-    case "mathias":
-      username = "mbartolas7";
-      break;
-    case "adrien":
-      username = "adriponcelet";
-      break;
-    case "romain":
-      username = "Baubow";
-      break;
-    case "alexandre":
-      username = "ToussaintAlexandre620";
-      break;
-    default:
-      return ``;
-  }
-
-  return `https://github.com/${username}.png`;
 };

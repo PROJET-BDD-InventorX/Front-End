@@ -35,6 +35,61 @@ import { downloadCsv } from "@/lib/utils";
 export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
   const userPublicDataContext = useContext(UserPublicDataContext);
 
+  const { loans } = baseData;
+
+  const [data, setData] = useState<Loan[]>(loans ?? []);
+
+  const [loading, setLoading] = useState<boolean>(true);
+  const [requestLoading, setRequestLoading] = useState<boolean>(false);
+
+  const [actualLoanIndex, setActualLoanIndex] = useState<number>(0);
+  const [actualLoanProducts, setActualLoanProducts] = useState<
+    Product[] | null
+  >(null);
+  const [actualLoanStartDate, setActualLoanStartDate] = useState<string>(
+    new Date().toISOString().split("T")[0]
+  );
+  const [actualLoanEndDate, setActualLoanEndDate] = useState<string>(
+    new Date().toISOString().split("T")[0]
+  );
+  const [actualLoanProjectDescription, setActualLoanProjectDescription] =
+    useState<string>("");
+  const [actualLoanComment, setActualLoanComment] = useState<string>("");
+
+  useEffect(() => {
+    if (!userPublicDataContext) return;
+    console.log("Actual loan products updated:", actualLoanProducts);
+  }, [actualLoanProducts]);
+
+  useEffect(() => {
+    if (!userPublicDataContext) return;
+
+    setLoading(true);
+    setActualLoanProducts(null);
+
+    const abortController = new AbortController();
+
+    if (actualLoanIndex !== null && data[actualLoanIndex]) {
+      setActualLoanComment("");
+      getData(abortController.signal)
+        .then(() => {
+          setLoading(false);
+        })
+        .catch((error) => {
+          if (error.name === "AbortError") {
+            console.log("Fetch annulé");
+          } else {
+            alert("Erreur lors du chargement : " + error.message);
+            setLoading(false);
+          }
+        });
+    }
+
+    return () => {
+      abortController.abort();
+    };
+  }, [actualLoanIndex, data.length]);
+
   if (!userPublicDataContext)
     return (
       <>
@@ -65,58 +120,6 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
   const { userPublicData } = userPublicDataContext;
 
   const { status } = userPublicData ?? {};
-
-  const { loans } = baseData;
-
-  const [data, setData] = useState<Loan[]>(loans ?? []);
-
-  const [loading, setLoading] = useState<boolean>(true);
-  const [requestLoading, setRequestLoading] = useState<boolean>(false);
-
-  const [actualLoanIndex, setActualLoanIndex] = useState<number>(0);
-  const [actualLoanProducts, setActualLoanProducts] = useState<
-    Product[] | null
-  >(null);
-  const [actualLoanStartDate, setActualLoanStartDate] = useState<string>(
-    new Date().toISOString().split("T")[0]
-  );
-  const [actualLoanEndDate, setActualLoanEndDate] = useState<string>(
-    new Date().toISOString().split("T")[0]
-  );
-  const [actualLoanProjectDescription, setActualLoanProjectDescription] =
-    useState<string>("");
-  const [actualLoanComment, setActualLoanComment] = useState<string>("");
-
-  useEffect(() => {
-    console.log("Actual loan products updated:", actualLoanProducts);
-  }, [actualLoanProducts]);
-
-  useEffect(() => {
-    setLoading(true);
-    setActualLoanProducts(null);
-
-    const abortController = new AbortController();
-
-    if (actualLoanIndex !== null && data[actualLoanIndex]) {
-      setActualLoanComment("");
-      getData(abortController.signal)
-        .then(() => {
-          setLoading(false);
-        })
-        .catch((error) => {
-          if (error.name === "AbortError") {
-            console.log("Fetch annulé");
-          } else {
-            alert("Erreur lors du chargement : " + error.message);
-            setLoading(false);
-          }
-        });
-    }
-
-    return () => {
-      abortController.abort();
-    };
-  }, [actualLoanIndex, data.length]);
 
   const getData = async (signal: AbortSignal) => {
     const actualLoan = data[actualLoanIndex];
@@ -317,7 +320,7 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
                       </li>
                       <li>
                         <span className="text-lg font-medium">
-                          Étudiant à l'origine de la demande :
+                          Étudiant à l&apos;origine de la demande :
                         </span>{" "}
                         <span className="text-muted-foreground">
                           {data[actualLoanIndex].student_id}
@@ -325,7 +328,7 @@ export default function Page({ data: baseData }: { data: { loans: Loan[] } }) {
                       </li>
                       <li>
                         <span className="text-lg font-medium">
-                          Identifiant de l'emprunt :
+                          Identifiant de l&apos;emprunt :
                         </span>{" "}
                         <span className="text-muted-foreground">
                           {data[actualLoanIndex].id}

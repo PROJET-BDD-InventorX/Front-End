@@ -169,7 +169,7 @@ export function DataTable({ data }: { data: Project[] }) {
                           Envoyer un mail au chef du groupe
                         </DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => handleCopyID(id)}>
-                          Copier l'identifiant
+                          Copier l&apos;identifiant
                         </DropdownMenuItem>
                       </DropdownMenuGroup>
                       <DropdownMenuSeparator />
@@ -193,7 +193,7 @@ export function DataTable({ data }: { data: Project[] }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Identifiant Copié !</AlertDialogTitle>
             <AlertDialogDescription>
-              Vous pouvez dès maintenant coller l'identifiant où vous le
+              Vous pouvez dès maintenant coller l&apos;identifiant où vous le
               souhaitez.
             </AlertDialogDescription>
           </AlertDialogHeader>

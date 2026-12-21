@@ -57,12 +57,6 @@ import { Spinner } from "@/components/ui/spinner";
 export function DataTable({ data }: { data: Loan[] }) {
   const userPublicDataContext = useContext(UserPublicDataContext);
 
-  if (!userPublicDataContext) return null;
-
-  const { userPublicData } = userPublicDataContext;
-
-  const { status } = userPublicData ?? {};
-
   const [showAlertDialog, setShowAlertDialog] = useState<boolean>(false);
   const [showDialog, setShowDialog] = useState<boolean>(false);
 
@@ -75,6 +69,22 @@ export function DataTable({ data }: { data: Loan[] }) {
   const [loading, setLoading] = useState<boolean>(false);
 
   const router = useRouter();
+
+  useEffect(() => {
+    if (showDialog === false) {
+      setSelectedDamagedCopies([]);
+      setSelectedLoanID(null);
+      setTimeout(() => {
+        setSelectedLoanItems([]);
+      }, 200);
+    }
+  }, [showDialog]);
+
+  if (!userPublicDataContext) return null;
+
+  const { userPublicData } = userPublicDataContext;
+
+  const { status } = userPublicData ?? {};
 
   const handleNavigateToLoanDetails = (
     id: number,
@@ -198,16 +208,6 @@ export function DataTable({ data }: { data: Loan[] }) {
       .catch((error) => alert(error));
   };
 
-  useEffect(() => {
-    if (showDialog === false) {
-      setSelectedDamagedCopies([]);
-      setSelectedLoanID(null);
-      setTimeout(() => {
-        setSelectedLoanItems([]);
-      }, 200);
-    }
-  }, [showDialog]);
-
   const isDelayed = (end_date: Date, loan_status: LoanStatus) => {
     const currentDate = new Date();
     const endDate = new Date(end_date);
@@ -226,7 +226,7 @@ export function DataTable({ data }: { data: Loan[] }) {
             <TableHead>Projet</TableHead>
             <TableHead>Cours</TableHead>
             <TableHead>Statut de Validation</TableHead>
-            <TableHead>Statut de l'Emprunt</TableHead>
+            <TableHead>Statut de l&apos;Emprunt</TableHead>
             <TableHead>Date de Création</TableHead>
             <TableHead>Date de Début</TableHead>
             <TableHead>Date de Fin</TableHead>
@@ -298,7 +298,7 @@ export function DataTable({ data }: { data: Loan[] }) {
                       align="end"
                     >
                       <DropdownMenuLabel className="leading-4.5!">
-                        Actions sur l'Emprunt
+                        Actions sur l&apos;Emprunt
                       </DropdownMenuLabel>
                       <DropdownMenuGroup>
                         <DropdownMenuItem
@@ -328,7 +328,7 @@ export function DataTable({ data }: { data: Loan[] }) {
                                     <DropdownMenuItem
                                       onSelect={() => handleMakeLoanActive(id)}
                                     >
-                                      Marquer l'emprut comme "Emprunté"
+                                      Marquer l&apos;emprut comme &quot;Emprunté&quot;
                                     </DropdownMenuItem>
                                   )}
                                   {loan_status == "active" && (
@@ -337,7 +337,7 @@ export function DataTable({ data }: { data: Loan[] }) {
                                         handleMakeLoanReturned(id)
                                       }
                                     >
-                                      Marquer l'emprunt comme "Retourné"
+                                      Marquer l&apos;emprunt comme &quot;Retourné&quot;
                                     </DropdownMenuItem>
                                   )}
                                 </DropdownMenuGroup>
@@ -367,19 +367,19 @@ export function DataTable({ data }: { data: Loan[] }) {
 
                           <DropdownMenuGroup>
                             <DropdownMenuItem onSelect={() => handleCopyID(id)}>
-                              Copier l'identifiant de l'emprunt
+                              Copier l&apos;identifiant de l&apos;emprunt
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onSelect={() => handleCopyID(student_id)}
                             >
-                              Copier l'identifiant du demandeur
+                              Copier l&apos;identifiant du demandeur
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onSelect={async () =>
                                 handleCopyID(await getTeamLeaderID(project_id))
                               }
                             >
-                              Copier l'identifiant du chef de projet
+                              Copier l&apos;identifiant du chef de projet
                             </DropdownMenuItem>
                           </DropdownMenuGroup>
 
@@ -408,7 +408,7 @@ export function DataTable({ data }: { data: Loan[] }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Identifiant Copié !</AlertDialogTitle>
             <AlertDialogDescription>
-              Vous pouvez dès maintenant coller l'identifiant où vous le
+              Vous pouvez dès maintenant coller l&apos;identifiant où vous le
               souhaitez.
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -425,8 +425,8 @@ export function DataTable({ data }: { data: Loan[] }) {
             <DialogTitle>Des exemplaires sont-ils endommagés ?</DialogTitle>
             <DialogDescription>
               Sélectionnez les exemplaires endommagés parmi ceux retournés. Si
-              aucun n'est endommagé, laissez la liste vide. Cliquez sur
-              "Enregistrer" pour confirmer le retour des exemplaires.
+              aucun n&apos;est endommagé, laissez la liste vide. Cliquez sur
+              &quot;Enregistrer&quot; pour confirmer le retour des exemplaires.
             </DialogDescription>
           </DialogHeader>
           <div className="flex-1 overflow-y-auto pr-4">

@@ -56,13 +56,6 @@ export default function ProductsList({
   const userPublicDataContext = useContext(UserPublicDataContext);
   const selectedProductsContext = useContext(SelectedProductsContext);
 
-  if (!selectedProductsContext || !userPublicDataContext) return null;
-
-  const { userPublicData } = userPublicDataContext;
-  const { selectedProducts, setSelectedProducts } = selectedProductsContext;
-
-  const { status } = userPublicData ?? {};
-
   const [showAlertDialog, setShowAlertDialog] = useState<boolean>(false);
 
   const [displayedProducts, setDisplayedProducts] = useState<Product[]>(
@@ -70,6 +63,8 @@ export default function ProductsList({
   );
 
   useEffect(() => {
+    if (!selectedProductsContext || !userPublicDataContext) return;
+
     if (baseProducts.length === 0) {
       setDisplayedProducts([]);
       return;
@@ -93,6 +88,13 @@ export default function ProductsList({
 
     setDisplayedProducts(filtered);
   }, [filters?.trigger, filters?.query, filters?.category]);
+
+  if (!selectedProductsContext || !userPublicDataContext) return null;
+
+  const { userPublicData } = userPublicDataContext;
+  const { selectedProducts, setSelectedProducts } = selectedProductsContext;
+
+  const { status } = userPublicData ?? {};
 
   const handleEditProduct = (id: number) => {
     // Implement edit product logic here
@@ -262,7 +264,7 @@ export default function ProductsList({
                           Modifier
                         </DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => handleCopyID(id)}>
-                          Copier l'Identifiant
+                          Copier l&apos;Identifiant
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onSelect={() =>
@@ -287,7 +289,7 @@ export default function ProductsList({
           <AlertDialogHeader>
             <AlertDialogTitle>Identifiant Copié !</AlertDialogTitle>
             <AlertDialogDescription>
-              Vous pouvez dès maintenant coller l'identifiant où vous le
+              Vous pouvez dès maintenant coller l&apos;identifiant où vous le
               souhaitez.
             </AlertDialogDescription>
           </AlertDialogHeader>
