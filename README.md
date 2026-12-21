@@ -14,7 +14,7 @@ Web platform for managing university IoT equipment inventory, with real-time sto
 
 ### Tech Stack & Role
 
-- **Stack:** `Next.js` `TypeScript` `Tailwind CSS` `shadcn/ui` · `Django` `MySQL`
+- **Stack:** `Next.js` `TypeScript` `Tailwind CSS` `shadcn/ui`
 - **Role:** UI/UX Design, Front-End Development & technical coordination _(Academic group project)_
 
 ### Quick Start
